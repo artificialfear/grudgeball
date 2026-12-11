@@ -664,7 +664,15 @@ function saveSets(){ store.set("gb_sets", SETS); }
    The sheet must be shared "Anyone with the link: Viewer". Its "Game Sets" tab lists (in column A, under the
    header "Game Sets") the tabs to load; each of those tabs has questions in column A and answers in column B.
    Sets are cached on this device, so the game still works offline; ↻ Sync picks up edits. */
-let SHEET = store.get("gb_sheet", null) || { url:"", id:"", title:"", sets:{}, order:[], synced:0, error:"" };
+// Mat's "Grudgeball Questions" sheet is the default, so a new board (or a cleared browser) connects and syncs by itself.
+// Disconnecting in the 📄 panel is remembered. A link with ?sheet=<sheet link or id> switches a board to another sheet.
+const DEFAULT_SHEET_URL = "https://docs.google.com/spreadsheets/d/15Mnj23kbVn5D3Eu0l1whsXvQCQAJPsekN_k_fSJdGQA/edit";
+const blankSheet = (url="") => ({ url, id:"", title:"", sets:{}, order:[], synced:0, error:"" });
+let SHEET = store.get("gb_sheet", null);
+if(!SHEET){ SHEET = blankSheet(DEFAULT_SHEET_URL); SHEET.id = "15Mnj23kbVn5D3Eu0l1whsXvQCQAJPsekN_k_fSJdGQA"; }
+(()=>{ const q = new URLSearchParams(location.search).get("sheet"); if(!q) return;
+  const m = /\/d\/([a-zA-Z0-9_-]{20,})/.exec(q), id = m ? m[1] : (/^[a-zA-Z0-9_-]{30,}$/.test(q.trim()) ? q.trim() : "");
+  if(id && id!==SHEET.id){ SHEET = blankSheet(`https://docs.google.com/spreadsheets/d/${id}/edit`); SHEET.id = id; store.set("gb_sheet", SHEET); } })();
 const setText = name => (SHEET.sets && SHEET.sets[name]!=null) ? SHEET.sets[name] : SETS[name];
 const isSheetSet = name => !!(SHEET.sets && SHEET.sets[name]!=null);
 function allSetNames(){ const sh = (SHEET.order||[]).filter(n=>SHEET.sets[n]!=null); return sh.concat(Object.keys(SETS).filter(n=>!sh.includes(n))); }

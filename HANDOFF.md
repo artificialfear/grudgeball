@@ -30,7 +30,7 @@ Paste this into a new chat (or point the session at this file) to pick up where 
 - Class profiles: each class has its own settings and its own game in progress.
 - Question report: per-topic breakdown and a reteach list.
 - Rules presets: 🐣 Simple and 🔥 Full, side by side.
-- Google Sheet question sets: read from a "Game Sets" index tab, cached on the device, with an ↻ Sync button.
+- Google Sheet question sets (default = Mat's sheet 15Mnj23…dGQA via DEFAULT_SHEET_URL; ?sheet=<link|id> switches a board; Disconnect is remembered): read from a "Game Sets" index tab, cached on the device, with an ↻ Sync button.
 - Setup screen: an everyday card on top, everything else in collapsible sections.
 - Full screen: ⛶ button in the game top bar and on the setup screen, F key on the board (prefixed APIs for older browsers; hidden where unsupported).
 - Older-browser (ViewBoard) support:
@@ -66,10 +66,8 @@ Paste this into a new chat (or point the session at this file) to pick up where 
 - classes_sheet_report.py and remote_e2e.py are stale: they need a fontroute.py helper and a peerserver/ folder that aren't in the repo, and classes_sheet_report.py times out at the #askIn step (fails on the old build too). steal_rule.py is self-contained.
 - The button fix isn't confirmed on the real ViewBoard yet. Mat needs to hard-refresh there.
   - If buttons are still pale, get the browser line from the ☰ menu. That would point to the browser overriding colors itself (e.g. forced dark mode), which needs a different fix.
-- The Google Sheet "Grudgeball Questions" (id 15Mnj23kbVn5D3Eu0l1whsXvQCQAJPsekN_k_fSJdGQA) is still private. Mat has to set Share → Anyone with the link → Viewer before other boards or another director can load it.
 - At 1024×768 the Rules section on the setup screen needs scrolling. This is minor and works as is.
 
 ## Next Steps
 - Confirm the ViewBoard shows dark buttons and the mystery-box board correctly after a refresh.
-- Make the question sheet link-viewable so the other band director can use the shared sets.
 - After that, nothing is queued. Ask Mat what he wants next.

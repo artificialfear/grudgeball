@@ -49,6 +49,8 @@ Keep sets in a Google Sheet and every board picks up the latest version:
 2. Add a tab named **Game Sets** with "Game Sets" in A1 and the names of the tabs to load listed under it.
 3. Each listed tab: questions in column A, answers in column B (a header row and extra columns are fine).
 4. On setup, tap **📄 Google Sheet**, paste the link and tap **Connect**. After editing the sheet, tap **↻ Sync**.
+
+**Default sheet:** a board that has never connected a sheet uses Mat's "Grudgeball Questions" sheet automatically (`DEFAULT_SHEET_URL` in the source) and syncs it every time the game loads, so nothing has to be typed on the ViewBoard. Disconnecting in 📄 is remembered on that board. To point a board at a different sheet without typing, open the game with `?sheet=<sheet link or id>`, e.g. `https://artificialfear.github.io/grudgeball/?sheet=1AbC…`; the board remembers it.
 Sheet sets are cached on the device, so the game still works offline. To share sets with another director, send them the sheet link; they connect it the same way (or make a copy to edit their own).
 
 ## Full screen
