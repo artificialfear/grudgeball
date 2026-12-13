@@ -60,6 +60,8 @@ def main():
             check("wrong key: the board refuses it", True)
             p2.wait_for_timeout(4000)
             check("wrong key: stays refused (no retry loop)", "out of date" in p2.inner_text("#rcConn"), p2.inner_text("#rcConn"))
+            txt = p2.evaluate("document.dispatchEvent(new Event('visibilitychange')); document.querySelector('#rcConn').textContent")
+            check("wrong key: coming back to the tab doesn't try again", "out of date" in txt, txt)
             check("wrong key: got no game state (no answers)", p2.evaluate("!!document.querySelector('#rcCard .rc-wait')"))
             board.wait_for_timeout(300)
             check("board counts 0 devices after refusals", "waiting" in B("document.querySelector('#rpStatus').textContent"), B("document.querySelector('#rpStatus').textContent"))
