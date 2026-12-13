@@ -354,7 +354,7 @@ const RemoteCtl = (function(){
     });
     p.on("disconnected", ()=>{ if(p===peer && !connected) retry(); });
   }
-  function retry(){ if(denied || retryT) return; retryT = setTimeout(()=>{ retryT = null; if(!connected) connect(); }, 2500); }
+  function retry(){ if(retryT) return;   // (connect() itself refuses after the board said no) retryT = setTimeout(()=>{ retryT = null; if(!connected) connect(); }, 2500); }
   function send(a, x){
     if(!connected || !conn){ toastLocal("Not connected to the board yet", "red"); return; }
     try{ conn.send({type:"act", a, x}); }catch(e){ toastLocal("Couldn't send — reconnecting", "red"); retry(); }
