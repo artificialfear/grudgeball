@@ -9,6 +9,10 @@ Paste this into a new chat (or point the session at this file) to pick up where 
 - Latest code commit: 7305ec9 "Fix pale, washed-out buttons on older browsers (ViewBoard)".
 
 ## Current State
+- **Remote key (12/13/2026, privacy audit, Mat):** the remote link/QR now carries a secret key (`gb_remote_key`, saved with the
+  room code; "New code" makes both new). A device with only the room code, a wrong key or an old link is refused before it gets
+  any state (answers) or can act. Test: `PEERSRV=/tmp/peersrv python3 tests/remote_key_e2e.py` (13 checks). Mat re-scans the QR
+  once after this goes live (his old link has no key).
 - Everything below is built, tested and pushed. Nothing is half-finished.
 - Core game:
   - hearts, attacks, steals, gang-up rule, sudden death

@@ -5364,9 +5364,12 @@ else { showScreen("setup"); if(SHEET.id) syncSheet(true); }
    - The BOARD (this page, normal URL) is the host. It owns the game, keeps working by touch,
      sends its state to every connected controller, and runs the actions they send
      (each action is checked against the current phase first, exactly like a button tap).
-   - A CONTROLLER is this same page opened with ?remote=CODE. It shows the private answer,
+   - A CONTROLLER is this same page opened with ?remote=CODE&key=KEY. It shows the private answer,
      every host button, the timer and the teams, and works by touch or keyboard.
    - PeerJS connects the two (directly over the Wi-Fi when possible, through a relay if not).
+   - KEY (privacy audit 12/13/2026, Mat): the room code alone is no longer enough. The board makes a secret key (saved
+     with the code, new with "New code") that only travels in the QR / link. A device that connects with just the code
+     (a student who saw it on the board) is refused before it gets any answer or button. Same idea as Raven Trivia's host remote.
 ============================================================ */
 const REMOTE_PREFIX = "grudgeball-v1-";
 const REMOTE_ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ";   // no I or O (they look like 1 and 0)
@@ -5478,23 +5481,41 @@ function remoteExtraParams(){
 ============================================================ */
 const RemoteHost = (function(){
   let peer = null, conns = [], status = "off", errMsg = "", queued = false, lastTick = 0, idRetries = 0, restartT = null;
-  let code = store.get("gb_remote_code", null);
+  let code = store.get("gb_remote_code", null), key = store.get("gb_remote_key", null);
   const newCode = () => Array.from({length:4}, ()=>REMOTE_ALPHA[Math.floor(Math.random()*REMOTE_ALPHA.length)]).join("");
-  const url = () => location.origin + location.pathname + "?remote=" + code + remoteExtraParams();
+  const KEY_ALPHA = REMOTE_ALPHA + "23456789";
+  const newKey = () => {
+    const b = new Uint8Array(10);
+    try{ crypto.getRandomValues(b); }catch(e){ for(let i=0;i<b.length;i++) b[i] = Math.floor(Math.random()*256); }
+    return Array.from(b, v=>KEY_ALPHA[v % KEY_ALPHA.length]).join("");
+  };
+  const url = () => location.origin + location.pathname + "?remote=" + code + "&key=" + key + remoteExtraParams();
   const onScreen = id => !$(id).classList.contains("hidden");
 
   function start(){
     if(typeof Peer==="undefined"){ status = "err"; errMsg = "The remote-control library didn't load."; update(); return; }
     if(peer && !peer.destroyed) return;
     if(!code){ code = newCode(); store.set("gb_remote_code", code); }
+    if(!key){ key = newKey(); store.set("gb_remote_key", key); }   // boards set up before 12/13/2026 get one now
     store.set("gb_remote_on", true);
     status = "wait"; errMsg = ""; update();
     let p;
     try{ p = peer = new Peer(REMOTE_PREFIX + code, remotePeerOpts()); }catch(e){ status = "err"; errMsg = "Couldn't start: " + e.message; update(); return; }
     p.on("open", ()=>{ if(p!==peer) return; status = "ready"; idRetries = 0; update(); });
     p.on("connection", c=>{
-      c.on("open", ()=>{ conns.push(c); toast("📱 Remote connected", "cyan"); send(c, snapshot()); update(); });
-      c.on("data", d=>{ try{ handle(d); }catch(e){ console.error(e); } });
+      // nothing is sent and no action is taken until the device proves it has the key (the hello)
+      c.on("data", d=>{
+        if(conns.indexOf(c) < 0){
+          if(d && d.type==="hello" && typeof d.key==="string" && d.key===key){
+            conns.push(c); toast("📱 Remote connected", "cyan"); send(c, snapshot()); update();
+          } else {
+            send(c, {type:"denied", msg:"This remote link is out of date. On the board, tap 📱 and scan the code again."});
+            setTimeout(()=>{ try{ c.close(); }catch(e){} }, 300);
+          }
+          return;
+        }
+        try{ handle(d); }catch(e){ console.error(e); }
+      });
       c.on("close", ()=>{ conns = conns.filter(x=>x!==c); update(); });
       c.on("error", ()=>{});
     });
@@ -5505,7 +5526,7 @@ const RemoteHost = (function(){
         // usually our own previous session still registered for a few seconds after a reload: retry, then pick a new code
         idRetries++;
         if(idRetries<=4){ status = "wait"; errMsg = ""; update(); restart(3000); }
-        else { code = newCode(); store.set("gb_remote_code", code); idRetries = 0; restart(200); }
+        else { code = newCode(); key = newKey(); store.set("gb_remote_code", code); store.set("gb_remote_key", key); idRetries = 0; restart(200); }
         return;
       }
       if(["network","server-error","socket-error","socket-closed","browser-incompatible","ssl-unavailable"].includes(e.type)){
@@ -5521,7 +5542,7 @@ const RemoteHost = (function(){
   }
   function teardown(){ conns.forEach(c=>{ try{ c.close(); }catch(e){} }); conns = []; if(peer){ const p = peer; peer = null; try{ p.destroy(); }catch(e){} } }
   function stop(){ store.set("gb_remote_on", false); if(restartT){ clearTimeout(restartT); restartT = null; } teardown(); status = "off"; update(); }
-  function changeCode(){ code = newCode(); store.set("gb_remote_code", code); teardown(); start(); }
+  function changeCode(){ code = newCode(); key = newKey(); store.set("gb_remote_code", code); store.set("gb_remote_key", key); teardown(); start(); }
 
   /* ---- what the controllers get ---- */
   function timerInfo(){ return {left:timerState.left||0, total:timerState.total||0, running:!!timerState.running}; }
@@ -5618,7 +5639,7 @@ const RemoteHost = (function(){
       <div class="row"><button class="btn ghost" data-m="close">Close</button>
         <button class="btn" data-m="keep" id="rpNew">New code</button>
         <button class="btn bad" data-m="keep" id="rpStop">Turn off remote</button></div>
-      <div class="rboard-note">The remote stays on (even after a refresh) until you turn it off. Anyone with the code can control the game — use "New code" if a student sees it.</div></div>`);
+      <div class="rboard-note">The remote stays on (even after a refresh) until you turn it off. Only the QR code / link works (it has a secret key); the room code alone can't connect. Use "New code" if a student photographs the QR code.</div></div>`);
     $("#rpNew").onclick = ()=>{ changeCode(); renderPanel(); };
     $("#rpStop").onclick = ()=>{ stop(); $("#modalRoot").innerHTML = ""; toast("Remote control turned off"); };
   }
@@ -5639,11 +5660,12 @@ const RemoteHost = (function(){
    CONTROLLER SIDE (?remote=CODE)
 ============================================================ */
 const RemoteCtl = (function(){
-  let peer = null, conn = null, connected = false, code = "", st = null, tmr = {left:0,total:0,running:false,at:0};
+  let peer = null, conn = null, connected = false, code = "", key = "", denied = false, st = null, tmr = {left:0,total:0,running:false,at:0};
   let ui = {adjust:false, panel:null, fermata:null}, retryT = null, openT = null, wake = null, lastErr = "";
 
-  function init(c){
+  function init(c, k){
     code = (c||"").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 8);
+    key = String(k||"").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);
     document.title = "Grudge Ball Remote";
     document.body.insertAdjacentHTML("beforeend", `<section id="remote">
       <div class="rc-top"><div class="rc-conn wait" id="rcConn"><span class="dot"></span>Connecting…</div>
@@ -5659,6 +5681,7 @@ const RemoteCtl = (function(){
     document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible"){ wake = null; if(!connected) connect(); } });
     setInterval(drawTimer, 100);
     if(!code){ renderAll(); setConn("err", "No room code in the link — open the link shown on the board."); return; }
+    if(!key){ renderAll(); setConn("err", "This link is missing its key. On the board, tap 📱 and scan the code again."); return; }
     connect(); renderAll();
   }
   async function keepAwake(){ try{ if(!wake && navigator.wakeLock) wake = await navigator.wakeLock.request("screen"); }catch(e){} }
@@ -5667,6 +5690,7 @@ const RemoteCtl = (function(){
   function setConn(cls, txt){ const el = $("#rcConn"); if(el){ el.className = "rc-conn " + cls; el.innerHTML = `<span class="dot"></span>${esc(txt)}`; } }
   function connect(){
     if(retryT){ clearTimeout(retryT); retryT = null; }
+    if(denied) return;   // refused by the board: only a fresh link (a new page) can try again
     if(typeof Peer==="undefined"){ setConn("err", "Remote library didn't load"); return; }
     connected = false;
     try{ if(conn) conn.close(); }catch(e){} try{ if(peer) peer.destroy(); }catch(e){}
@@ -5676,13 +5700,13 @@ const RemoteCtl = (function(){
       if(p!==peer) return;
       const c = conn = p.connect(REMOTE_PREFIX + code, {reliable:true, serialization:"json"});
       clearTimeout(openT); openT = setTimeout(()=>{ if(c===conn && !connected) retry(); }, 12000);
-      c.on("open", ()=>{ if(c!==conn) return; connected = true; lastErr = ""; clearTimeout(openT); setConn("ok", `Connected to board ${code}`); c.send({type:"hello"}); });
+      c.on("open", ()=>{ if(c!==conn) return; connected = true; lastErr = ""; clearTimeout(openT); setConn("ok", `Connected to board ${code}`); c.send({type:"hello", key}); });
       c.on("data", onData);
-      c.on("close", ()=>{ if(c!==conn) return; connected = false; setConn("err", "Lost the board — reconnecting…"); retry(); });
+      c.on("close", ()=>{ if(c!==conn || denied) return; connected = false; setConn("err", "Lost the board — reconnecting…"); retry(); });
       c.on("error", ()=>{ if(c!==conn) return; connected = false; retry(); });
     });
     p.on("error", e=>{
-      if(p!==peer) return;
+      if(p!==peer || denied) return;
       connected = false;
       lastErr = e.type==="peer-unavailable" ? `Board ${code} not found. On the board, tap 📱 and check the code. Retrying…`
         : ["network","server-error","socket-error","socket-closed"].includes(e.type) ? "Can't reach the connection service — the network may be blocking it. Retrying…"
@@ -5691,7 +5715,7 @@ const RemoteCtl = (function(){
     });
     p.on("disconnected", ()=>{ if(p===peer && !connected) retry(); });
   }
-  function retry(){ if(retryT) return; retryT = setTimeout(()=>{ retryT = null; if(!connected) connect(); }, 2500); }
+  function retry(){ if(denied || retryT) return; retryT = setTimeout(()=>{ retryT = null; if(!connected) connect(); }, 2500); }
   function send(a, x){
     if(!connected || !conn){ toastLocal("Not connected to the board yet", "red"); return; }
     try{ conn.send({type:"act", a, x}); }catch(e){ toastLocal("Couldn't send — reconnecting", "red"); retry(); }
@@ -5700,6 +5724,7 @@ const RemoteCtl = (function(){
   /* ---- incoming ---- */
   function onData(d){
     if(!d || typeof d!=="object") return;
+    if(d.type==="denied"){ denied = true; connected = false; setConn("err", d.msg || "The board refused this remote."); try{ conn && conn.close(); }catch(e){} try{ peer && peer.destroy(); }catch(e){} return; }
     if(d.type==="state"){ st = d; S = d.S; setTimer(d.timer); renderAll(); }
     else if(d.type==="tick"){ setTimer(d.timer); if(st && st.listening!==d.listening){ st.listening = d.listening; renderCard(); } }
     else if(d.type==="toast"){ toastLocal(d.msg, d.cls); }
@@ -5954,7 +5979,7 @@ const RemoteCtl = (function(){
 })();
 
 /* ---- start-up ---- */
-if(REMOTE_MODE) RemoteCtl.init(new URLSearchParams(location.search).get("remote"));
+if(REMOTE_MODE){ const q = new URLSearchParams(location.search); RemoteCtl.init(q.get("remote"), q.get("key")); }
 else{
   $("#remoteBtn").onclick = ()=>{ uiSel(); RemoteHost.openPanel(); };
   $("#setupRemoteBtn").onclick = e=>{ e.stopPropagation(); uiSel(); RemoteHost.openPanel(); };
