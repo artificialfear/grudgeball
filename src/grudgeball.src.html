@@ -373,6 +373,41 @@ header.top .hbtns.left{justify-content:flex-start}
 .toast.red{border-color:var(--red)}.toast.green{border-color:var(--good)}.toast.cyan{border-color:var(--cyan)}
 
 @keyframes pulse{50%{opacity:.55}}
+
+/* ===== WINTER THEME (body.winter) — picked on the setup screen, saved per board (gb_theme) ===== */
+body.winter{--bg:#050d1c;--bg2:#0b1d38;--panel:#0b1830;--panel2:#13294b;--line:#2f5f93;--ink:#f2f8ff;--dim:#a9c3dc;--gold:#9fe7ff;--gold2:#4fb3e6;--lair:url(__A_w_lair__);background:#050d1c}
+body.winter #splash{background:radial-gradient(ellipse at 50% 45%,rgba(2,8,20,.15),rgba(2,8,20,.7) 75%),var(--lair) center/cover}
+body.winter #splash h1,body.winter #setup h1,body.winter #endscreen h1{text-shadow:6px 6px 0 #1f6fb8,12px 12px 0 #000}
+body.winter #setup h1,body.winter #endscreen h1{text-shadow:4px 4px 0 #1f6fb8,8px 8px 0 #000}
+body.winter #setup{background:linear-gradient(rgba(3,10,24,.9),rgba(3,10,24,.62) 40%,rgba(3,10,24,.9)),var(--lair) center bottom/cover fixed}
+body.winter #endscreen{background:linear-gradient(rgba(3,10,24,.55),rgba(3,10,24,.9)),var(--lair) center/cover}
+body.winter .card{background:rgba(11,24,48,.92)}
+body.winter .btn{background:#13294b}
+body.winter .btn.gold,body.winter .topbtn.on,body.winter .presets .btn.sel,body.winter .seg button.on{background:#1d5a8a}
+body.winter .presets .btn.sel{box-shadow:0 0 12px rgba(159,231,255,0.45)}
+body.winter .topbtn{background:rgba(2,10,24,0.6)}
+body.winter .team-inputs input,body.winter select,body.winter .setup-select,body.winter .seg button,body.winter .modal textarea,body.winter .modal input[type=text]{background:#050d1c}
+body.winter .resume{background:#0e2f52}
+body.winter #game{background:radial-gradient(ellipse at 50% 30%,#123a66 0%,#071830 60%,#030a16 100%)}
+body.winter header.top .logo{text-shadow:3px 3px 0 #1f6fb8,6px 6px 0 #000}
+body.winter .instr .destiny,body.winter .gridtitle{text-shadow:3px 3px 0 #1f6fb8}
+body.winter .team .hcount{text-shadow:3px 3px 0 #1f5a99}
+body.winter .redsmoke{background:radial-gradient(ellipse at 50% 40%,#15406e 0%,#0a2444 55%,#040c1a 100%)}
+body.winter .teambar{background:url(__A_w_snow__) bottom center/100% auto no-repeat}
+body.winter .box{background-image:url(__A_w_qbox_strip__)}
+body.winter .qcard .mtag{color:#1d5a8a}
+body.winter .qcard .coin{color:#0b3a66;border-color:rgba(255,255,255,0.7)}
+body.winter .teambar.targeting .team.current{border-color:#4f8fc0}
+body.winter .team.current{animation-name:turnglowW}
+@keyframes turnglowW{0%,100%{box-shadow:0 0 0 3px #000,0 0 14px 2px rgba(159,231,255,0.6),inset 0 0 10px rgba(159,231,255,0.2)}50%{box-shadow:0 0 0 3px #000,0 0 40px 12px #9fe7ff,inset 0 0 22px rgba(159,231,255,0.35)}}
+body.winter .fxorb{background:radial-gradient(circle at 35% 30%,#fff 0 22%,#d8f1ff 45%,#6aa9de 100%);color:#2a6fb0;text-shadow:none}
+body.winter .fxicon img,body.winter .fxheart img,body.winter .fxorb img{filter:drop-shadow(0 0 10px rgba(255,255,255,0.8)) drop-shadow(0 0 22px rgba(159,231,255,0.7))}
+body.winter .synth{background:linear-gradient(180deg,#081a36 0%,#16365e 45%,#0c2645 46%,#06152b 100%)}
+body.winter .synth::before{background:
+  repeating-linear-gradient(90deg,transparent 0 calc(var(--u)*7.4),#7fd0ff 0 calc(var(--u)*7.4 + 2px)),
+  repeating-linear-gradient(0deg,transparent 0 calc(var(--u)*3.4),#7fd0ff 0 calc(var(--u)*3.4 + 2px));opacity:.35}
+#snowfx{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:46;display:none}
+body.winter #snowfx{display:block}
 @keyframes glow{50%{box-shadow:0 0 14px var(--gold)}}
 @keyframes targetpulse{50%{box-shadow:0 0 30px var(--red);transform:translateY(-4px)}}
 @keyframes lose{0%{transform:scale(1.6);filter:brightness(3)}100%{transform:scale(1)}}
@@ -399,6 +434,7 @@ header.top .hbtns.left{justify-content:flex-start}
 <section id="setup">
   <div style="position:fixed;top:14px;right:16px;z-index:5;display:flex;gap:8px">
     <button class="topbtn fsbtn" id="setupFsBtn" title="Full screen (F)"><svg class="fsico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg> <span class="fslbl">Full screen</span></button>
+    <button class="topbtn" id="themeBtn" title="Switch between the classic and winter look (saved on this board)">🎨 Theme: Classic</button>
     <button class="topbtn" id="musicBtn">🎵 Music: On</button>
   </div>
   <button class="topbtn" id="setupRemoteBtn" style="position:fixed;top:14px;left:16px;z-index:5" title="Run the game from an iPad or computer">📱 Remote</button>
@@ -1049,12 +1085,12 @@ const UP = s => esc(s).toUpperCase();
 
 const ANIMS = {
   hit(a){ const U = fxU(), col = T(a.from).color;
-    const html = a.sword ? `<img src="${A.ic_sword}" alt="">` : "⚔";
+    const W = isWinter(), html = a.sword ? `<img src="${A.ic_sword}" alt="">` : (W ? "❄" : "⚔");
     fly(a.from, a.to, html, "fxorb"+(a.sword?" sword":""), U*(a.sword?7.5:5.5), 520, a.sword?540:360, p=>{
-      ringPulse(p.x, p.y, col, U*18); burst(p.x, p.y, "#fff", 10); burst(p.x, p.y, col, 6, U*9, "✸");
-      shake(a.to, a.dmg>1); flash(a.to, "rgba(255,30,30,.55)", 500);
+      ringPulse(p.x, p.y, col, U*18); burst(p.x, p.y, "#fff", 10); burst(p.x, p.y, W ? "#dff4ff" : col, 6, U*9, W ? "❄" : "✸");
+      shake(a.to, a.dmg>1); flash(a.to, W ? "rgba(150,215,255,.6)" : "rgba(255,30,30,.55)", 500);
       if(a.dmg>1) bigTextAt(p.x, p.y, `${a.dmg}× HIT!`, "#ff5050", 2.6);
-      fxTag(a.to, `⚔ HIT BY ${UP(T(a.from).name)}`, col);
+      fxTag(a.to, `${W ? "❄" : "⚔"} HIT BY ${UP(T(a.from).name)}`, col);
     }, ms=>setTimeout(()=>playSnd("attack", SFX.hit), Math.max(0, ms - ATTACK_SND_HIT))); },
   drain(a){ const U = fxU();
     for(let k=0;k<Math.max(1,a.n||1)+1;k++) setTimeout(()=>fly(a.from, a.to, `<img src="${A.heart}" alt="">`, "fxheart", U*3.2, 620, 0, k===0 ? p=>{
@@ -1511,7 +1547,7 @@ function drawTimer(){
   const el = $("#timer"); if(!el) return;
   const frac = timerState.total ? timerState.left/timerState.total : 0;
   $("#tArc").setAttribute("stroke-dashoffset", (276.5*(1-frac)).toFixed(1));
-  $("#tArc").setAttribute("stroke", frac>.34 ? "#ffd400" : "#ff2a2a");
+  $("#tArc").setAttribute("stroke", frac>.34 ? (isWinter() ? "#9fe7ff" : "#ffd400") : "#ff2a2a");
   const s = Math.ceil(timerState.left);
   el.classList.toggle("low", s<=5 && s>0 && timerState.running);
   el.classList.toggle("done", s===0 && !listening);
@@ -1892,6 +1928,48 @@ function confirmInline(){ return true; }
 window.addEventListener("resize", ()=>{ if(S && !S.over && !$("#game").classList.contains("hidden")) renderStage(); });
 // pixel fonts load a moment after the page; re-fit once they arrive
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if(S && !S.over && !$("#game").classList.contains("hidden")) renderStage(); });
+/* ---------- theme: Classic / Winter (saved per board) ---------- */
+const isWinter = () => document.body.classList.contains("winter");
+function applyTheme(t){
+  const w = t==="winter";
+  document.body.classList.toggle("winter", w);
+  const b = $("#themeBtn"); if(b) b.textContent = w ? "❄️ Theme: Winter" : "🎨 Theme: Classic";
+  if(w) Snow.start(); else Snow.stop();
+}
+$("#themeBtn").onclick = e=>{ e.stopPropagation(); uiSel(); const t = isWinter() ? "classic" : "winter"; store.set("gb_theme", t); applyTheme(t);
+  toast(t==="winter" ? "❄️ Winter theme on" : "🎨 Classic theme on", t==="winter" ? "cyan" : ""); };
+
+// falling snow (winter only). Off when animations are off or the device asks for reduced motion.
+const Snow = (function(){
+  let cv = null, ctx = null, flakes = [], raf = 0, last = 0, W = 0, H = 0, R = 1;
+  function size(){ R = Math.min(window.devicePixelRatio||1, 1.5); W = cv.width = Math.round(innerWidth*R); H = cv.height = Math.round(innerHeight*R);
+    const n = Math.round(Math.min(110, Math.max(40, innerWidth*innerHeight/16000)));
+    while(flakes.length < n) flakes.push(flake(true)); flakes.length = n; }
+  function flake(anyY){ const r = (1.3 + Math.random()*3.2);
+    return {x:Math.random(), y:anyY ? Math.random() : -0.02, r, vy:0.025 + r*0.012 + Math.random()*0.02, ph:Math.random()*6.28, a:0.45 + Math.random()*0.45}; }
+  function frame(t){
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (t - (last||t))/1000); last = t;
+    if((typeof CFG!=="undefined" && CFG.anims===0) || REDUCED_MOTION){ ctx.clearRect(0,0,W,H); return; }
+    ctx.clearRect(0,0,W,H); ctx.fillStyle = "#fff";
+    const s = Math.min(innerWidth, innerHeight)/700;
+    for(const f of flakes){
+      f.y += f.vy*dt; f.ph += dt*0.9; const x = (f.x + Math.sin(f.ph)*0.006)*W;
+      if(f.y > 1.02) Object.assign(f, flake(false), {x:Math.random()});
+      ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(x, f.y*H, f.r*s*R, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function start(){
+    if(!cv){ cv = document.createElement("canvas"); cv.id = "snowfx"; cv.setAttribute("aria-hidden","true"); document.body.appendChild(cv);
+      ctx = cv.getContext("2d"); addEventListener("resize", ()=>{ if(raf) size(); }); }
+    size(); if(!raf){ last = 0; raf = requestAnimationFrame(frame); }
+  }
+  function stop(){ if(raf){ cancelAnimationFrame(raf); raf = 0; } if(ctx) ctx.clearRect(0,0,W,H); }
+  return {start, stop};
+})();
+applyTheme(store.get("gb_theme", "classic"));
+
 /* ---------- full screen ---------- */
 // standard API, with the webkit/ms prefixes older ViewBoard browsers and iPads use
 const FS_EXIT = '<svg class="fsico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg>';

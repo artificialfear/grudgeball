@@ -46,6 +46,8 @@ Paste this into a new chat (or point the session at this file) to pick up where 
 
 - Remote heartbeat (12/14/2026): controller pings every 4 s; no reply for 12 s = dead link -> reconnect (shows "Reconnected to the board"). Board drops remotes that pinged and then went silent 20 s, and re-checks its own PeerJS link every 5 s. Fixes the MacBook remote going dead ~30 min in while still showing "Connected". Test: tests/remote_silent_drop_e2e.py.
 
+- Winter theme (12/14/2026): setup button toggles Classic/Winter, saved per board in gb_theme. All overrides are `body.winter …` CSS (ViewBoard-safe), art in assets/w_* made by tools/make_winter_art.py, snow is a canvas (#snowfx, z-index 46) that stops when CFG.anims=0 or reduced motion; hit animation uses ❄ and an icy flash; timer ring is ice blue.
+
 ## Decisions Made
 - Single-file build: build.py inlines the art (base64), the libraries (VexFlow, PeerJS, qrcode), src/*.js and the question sets into index.html, so the game works offline.
 - Remote uses PeerJS (free signaling service) with no server and no stored data. Mat chose to support both iPad and computer, with the board kept touch-usable.
@@ -61,7 +63,7 @@ Paste this into a new chat (or point the session at this file) to pick up where 
 - Question set format: a `# Set: Name` line, then one `Question | Answer` per line.
 - Saved on the device (localStorage):
   - gb_profiles, gb_game::<profile>, gb_sets, gb_sheet
-  - gb_sound, gb_music, gb_remote_on, gb_remote_code
+  - gb_sound, gb_music, gb_remote_on, gb_remote_code, gb_theme
 - Tests in tests/: listening_audit.js (recomputes every 🎧 answer from the notes actually played, both tracks, all levels), steal_rule.py, music_theory.js, theory_check.js, remote_e2e.py (+ peer-test-server.js), classes_sheet_report.py, button_colors.py. The Python tests use Playwright.
 - Commit messages end with Claude's attribution lines.
 - Mat's preferences: bullets, fuller explanations, complete code replacements, challenge his framing, confirm only before large tasks.

@@ -53,6 +53,9 @@ Keep sets in a Google Sheet and every board picks up the latest version:
 **Default sheet:** a board that has never connected a sheet uses Mat's "Grudgeball Questions" sheet automatically (`DEFAULT_SHEET_URL` in the source) and syncs it every time the game loads, so nothing has to be typed on the ViewBoard. Disconnecting in 📄 is remembered on that board. To point a board at a different sheet without typing, open the game with `?sheet=<sheet link or id>`, e.g. `https://artificialfear.github.io/grudgeball/?sheet=1AbC…`; the board remembers it.
 Sheet sets are cached on the device, so the game still works offline. To share sets with another director, send them the sheet link; they connect it the same way (or make a copy to edit their own).
 
+## Winter theme
+On the setup screen, tap **🎨 Theme: Classic** to switch to **❄️ Theme: Winter** (tap again to switch back). The choice is saved on that board. Winter turns the lair into an ice cave, the fire strip into a snowdrift, the mystery blocks into ice blocks and the stage into a frozen grid, adds falling snow, and attacks fly as snowballs. Hearts and team colors don't change. Snow stops when animations are off. The winter art is generated from the classic art by `tools/make_winter_art.py` (assets/w_*.png/jpg/gif).
+
 ## Full screen
 
 Tap **⛶** (top right in a game, or **⛶ Full screen** on the setup screen), or press **F** on the board's keyboard. Tap it again, press F, or press Esc to leave full screen. The button hides itself on browsers that can't go full screen (iPhone Safari); use the browser's own full-screen option (F11) there. On the remote controller, F is still the Final round shortcut.
