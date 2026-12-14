@@ -5480,7 +5480,10 @@ function remoteExtraParams(){
    BOARD SIDE
 ============================================================ */
 const RemoteHost = (function(){
-  let peer = null, conns = [], status = "off", errMsg = "", queued = false, lastTick = 0, idRetries = 0, restartT = null;
+  let peer = null, conns = [], status = "off", errMsg = "", queued = false, lastTick = 0, idRetries = 0, restartT = null, watchT = null;
+  // Heartbeat (12/14/2026): a remote pings every few seconds; a connection that has pinged before and then goes
+  // silent for DEAD_MS is treated as dead and dropped (WebRTC can die without a 'close' event).
+  const DEAD_MS = 20000;
   let code = store.get("gb_remote_code", null), key = store.get("gb_remote_key", null);
   const newCode = () => Array.from({length:4}, ()=>REMOTE_ALPHA[Math.floor(Math.random()*REMOTE_ALPHA.length)]).join("");
   const KEY_ALPHA = REMOTE_ALPHA + "23456789";
@@ -5499,12 +5502,14 @@ const RemoteHost = (function(){
     if(!key){ key = newKey(); store.set("gb_remote_key", key); }   // boards set up before 12/13/2026 get one now
     store.set("gb_remote_on", true);
     status = "wait"; errMsg = ""; update();
+    if(!watchT) watchT = setInterval(watch, 5000);
     let p;
     try{ p = peer = new Peer(REMOTE_PREFIX + code, remotePeerOpts()); }catch(e){ status = "err"; errMsg = "Couldn't start: " + e.message; update(); return; }
     p.on("open", ()=>{ if(p!==peer) return; status = "ready"; idRetries = 0; update(); });
     p.on("connection", c=>{
       // nothing is sent and no action is taken until the device proves it has the key (the hello)
       c.on("data", d=>{
+        c.__seen = performance.now();
         if(conns.indexOf(c) < 0){
           if(d && d.type==="hello" && typeof d.key==="string" && d.key===key){
             conns.push(c); toast("📱 Remote connected", "cyan"); send(c, snapshot()); update();
@@ -5514,6 +5519,7 @@ const RemoteHost = (function(){
           }
           return;
         }
+        if(d && d.type==="ping"){ c.__pings = true; send(c, {type:"pong"}); return; }
         try{ handle(d); }catch(e){ console.error(e); }
       });
       c.on("close", ()=>{ conns = conns.filter(x=>x!==c); update(); });
@@ -5536,12 +5542,21 @@ const RemoteHost = (function(){
       // peer-level problems with one controller (e.g. it left) don't stop the board
     });
   }
+  // every 5 s: drop remotes that went silent, and make sure the board is still reachable by new connections
+  function watch(){
+    if(!store.get("gb_remote_on", false)) return;
+    const now = performance.now(), before = conns.length;
+    conns = conns.filter(c=>{ const dead = c.__pings && now - (c.__seen||0) > DEAD_MS; if(dead){ try{ c.close(); }catch(e){} } return !dead; });
+    if(conns.length !== before) update();
+    if(!peer || peer.destroyed){ if(!restartT) restart(500); }
+    else if(peer.disconnected){ try{ peer.reconnect(); }catch(e){ if(!restartT) restart(3000); } }
+  }
   function restart(ms){
     if(restartT) clearTimeout(restartT);
     restartT = setTimeout(()=>{ restartT = null; if(!store.get("gb_remote_on", false)) return; teardown(); start(); }, ms);
   }
   function teardown(){ conns.forEach(c=>{ try{ c.close(); }catch(e){} }); conns = []; if(peer){ const p = peer; peer = null; try{ p.destroy(); }catch(e){} } }
-  function stop(){ store.set("gb_remote_on", false); if(restartT){ clearTimeout(restartT); restartT = null; } teardown(); status = "off"; update(); }
+  function stop(){ store.set("gb_remote_on", false); if(restartT){ clearTimeout(restartT); restartT = null; } if(watchT){ clearInterval(watchT); watchT = null; } teardown(); status = "off"; update(); }
   function changeCode(){ code = newCode(); key = newKey(); store.set("gb_remote_code", code); store.set("gb_remote_key", key); teardown(); start(); }
 
   /* ---- what the controllers get ---- */
@@ -5662,6 +5677,10 @@ const RemoteHost = (function(){
 const RemoteCtl = (function(){
   let peer = null, conn = null, connected = false, code = "", key = "", denied = false, st = null, tmr = {left:0,total:0,running:false,at:0};
   let ui = {adjust:false, panel:null, fermata:null}, retryT = null, openT = null, wake = null, lastErr = "";
+  // Heartbeat (12/14/2026): ping the board every PING_MS; if nothing comes back for DEAD_MS the link is dead
+  // even though no 'close' fired (that's how the MacBook remote froze ~30 min into a game) -> reconnect.
+  const PING_MS = 4000, DEAD_MS = 12000;
+  let lastHeard = 0, everConnected = false;
 
   function init(c, k){
     code = (c||"").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 8);
@@ -5678,11 +5697,19 @@ const RemoteCtl = (function(){
     root.addEventListener("click", onClick);
     document.addEventListener("keydown", onKey);
     root.addEventListener("pointerdown", keepAwake, {passive:true});
-    document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible"){ wake = null; if(!connected) connect(); } });
+    document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible"){ wake = null;
+      if(!connected) connect(); else if(performance.now() - lastHeard > PING_MS*2) heartbeat(true); } });
+    setInterval(()=>heartbeat(false), PING_MS);
     setInterval(drawTimer, 100);
     if(!code){ renderAll(); setConn("err", "No room code in the link — open the link shown on the board."); return; }
     if(!key){ renderAll(); setConn("err", "This link is missing its key. On the board, tap 📱 and scan the code again."); return; }
     connect(); renderAll();
+  }
+  function heartbeat(now){
+    if(!connected || !conn || denied) return;
+    if(performance.now() - lastHeard > DEAD_MS){ connected = false; setConn("err", "Lost the board — reconnecting…"); connect(); return; }
+    try{ conn.send({type:"ping"}); }catch(e){ connected = false; retry(); }
+    if(now) setTimeout(()=>heartbeat(false), 3000);
   }
   async function keepAwake(){ try{ if(!wake && navigator.wakeLock) wake = await navigator.wakeLock.request("screen"); }catch(e){} }
 
@@ -5700,7 +5727,8 @@ const RemoteCtl = (function(){
       if(p!==peer) return;
       const c = conn = p.connect(REMOTE_PREFIX + code, {reliable:true, serialization:"json"});
       clearTimeout(openT); openT = setTimeout(()=>{ if(c===conn && !connected) retry(); }, 12000);
-      c.on("open", ()=>{ if(c!==conn) return; connected = true; lastErr = ""; clearTimeout(openT); setConn("ok", `Connected to board ${code}`); c.send({type:"hello", key}); });
+      c.on("open", ()=>{ if(c!==conn) return; connected = true; lastHeard = performance.now(); lastErr = ""; clearTimeout(openT); setConn("ok", `Connected to board ${code}`); c.send({type:"hello", key});
+        if(everConnected) toastLocal("Reconnected to the board", "green"); everConnected = true; });
       c.on("data", onData);
       c.on("close", ()=>{ if(c!==conn || denied) return; connected = false; setConn("err", "Lost the board — reconnecting…"); retry(); });
       c.on("error", ()=>{ if(c!==conn) return; connected = false; retry(); });
@@ -5725,6 +5753,8 @@ const RemoteCtl = (function(){
   /* ---- incoming ---- */
   function onData(d){
     if(!d || typeof d!=="object") return;
+    lastHeard = performance.now();
+    if(d.type==="pong") return;
     if(d.type==="denied"){ denied = true; connected = false; setConn("err", d.msg || "The board refused this remote."); try{ conn && conn.close(); }catch(e){} try{ peer && peer.destroy(); }catch(e){} return; }
     if(d.type==="state"){ st = d; S = d.S; setTimer(d.timer); renderAll(); }
     else if(d.type==="tick"){ setTimer(d.timer); if(st && st.listening!==d.listening){ st.listening = d.listening; renderCard(); } }

@@ -44,6 +44,8 @@ Paste this into a new chat (or point the session at this file) to pick up where 
   - native button appearance reset, with solid dark and cream color fallbacks on .btn and .topbtn
   - a browser/version line in the ☰ menu
 
+- Remote heartbeat (12/14/2026): controller pings every 4 s; no reply for 12 s = dead link -> reconnect (shows "Reconnected to the board"). Board drops remotes that pinged and then went silent 20 s, and re-checks its own PeerJS link every 5 s. Fixes the MacBook remote going dead ~30 min in while still showing "Connected". Test: tests/remote_silent_drop_e2e.py.
+
 ## Decisions Made
 - Single-file build: build.py inlines the art (base64), the libraries (VexFlow, PeerJS, qrcode), src/*.js and the question sets into index.html, so the game works offline.
 - Remote uses PeerJS (free signaling service) with no server and no stored data. Mat chose to support both iPad and computer, with the board kept touch-usable.
