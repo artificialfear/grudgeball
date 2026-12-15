@@ -48,6 +48,9 @@ Paste this into a new chat (or point the session at this file) to pick up where 
 
 - Winter theme (12/14/2026): setup button toggles Classic/Winter, saved per board in gb_theme. All overrides are `body.winter …` CSS (ViewBoard-safe), art in assets/w_* made by tools/make_winter_art.py, snow is a canvas (#snowfx, z-index 46) that stops when CFG.anims=0 or reduced motion; hit animation uses ❄ and an icy flash; timer ring is ice blue.
 
+- Remote state size (12/14/2026, 2nd report): the board sent the whole game S (incl. S.log of every question) on every update. Past PeerJS's 16,300-byte JSON limit (~45-60 questions, ~30 min) every update was silently dropped and the remote froze while still 'Connected'. Now snapshot() sends slimState(): no log, and only {kind,opened,item,media.type} for boxes other than the current one; send() guards >15.5 KB and logs warnings instead of swallowing. Test: tests/remote_long_game_e2e.py (80 long questions; old code fails).
+- Winter is the default theme (gb_theme default 'winter'). Snow canvas now lives inside #game behind the UI (z-index 0, UI z-index 1), ~30 fps, game screen only — moved out from on top of the team cards after a ViewBoard flicker report. Opened boxes keep their dashed 'used' look in winter (.box:not(.opened)).
+
 ## Decisions Made
 - Single-file build: build.py inlines the art (base64), the libraries (VexFlow, PeerJS, qrcode), src/*.js and the question sets into index.html, so the game works offline.
 - Remote uses PeerJS (free signaling service) with no server and no stored data. Mat chose to support both iPad and computer, with the board kept touch-usable.

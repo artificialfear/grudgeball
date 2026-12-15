@@ -394,7 +394,7 @@ body.winter .instr .destiny,body.winter .gridtitle{text-shadow:3px 3px 0 #1f6fb8
 body.winter .team .hcount{text-shadow:3px 3px 0 #1f5a99}
 body.winter .redsmoke{background:radial-gradient(ellipse at 50% 40%,#15406e 0%,#0a2444 55%,#040c1a 100%)}
 body.winter .teambar{background:url(__A_w_snow__) bottom center/100% auto no-repeat}
-body.winter .box{background-image:url(__A_w_qbox_strip__)}
+body.winter .box:not(.opened){background-image:url(__A_w_qbox_strip__)}
 body.winter .qcard .mtag{color:#1d5a8a}
 body.winter .qcard .coin{color:#0b3a66;border-color:rgba(255,255,255,0.7)}
 body.winter .teambar.targeting .team.current{border-color:#4f8fc0}
@@ -406,8 +406,10 @@ body.winter .synth{background:linear-gradient(180deg,#081a36 0%,#16365e 45%,#0c2
 body.winter .synth::before{background:
   repeating-linear-gradient(90deg,transparent 0 calc(var(--u)*7.4),#7fd0ff 0 calc(var(--u)*7.4 + 2px)),
   repeating-linear-gradient(0deg,transparent 0 calc(var(--u)*3.4),#7fd0ff 0 calc(var(--u)*3.4 + 2px));opacity:.35}
-#snowfx{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:46;display:none}
+/* snow sits BEHIND the board (inside #game), so nothing animated is composited over the team cards on older ViewBoards */
+#snowfx{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;display:none}
 body.winter #snowfx{display:block}
+body.winter #game > header.top,body.winter #game > .instr,body.winter #game > #stage,body.winter #game > .teambar{position:relative;z-index:1}
 @keyframes glow{50%{box-shadow:0 0 14px var(--gold)}}
 @keyframes targetpulse{50%{box-shadow:0 0 30px var(--red);transform:translateY(-4px)}}
 @keyframes lose{0%{transform:scale(1.6);filter:brightness(3)}100%{transform:scale(1)}}
@@ -1949,7 +1951,9 @@ const Snow = (function(){
     return {x:Math.random(), y:anyY ? Math.random() : -0.02, r, vy:0.025 + r*0.012 + Math.random()*0.02, ph:Math.random()*6.28, a:0.45 + Math.random()*0.45}; }
   function frame(t){
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (t - (last||t))/1000); last = t;
+    if(t - last < 32) return;                                   // ~30 fps is plenty for snow and easier on the ViewBoard
+    if($("#game").classList.contains("hidden")) return;         // only the game board has snow
+    const dt = Math.min(0.08, (t - (last||t))/1000); last = t;
     if((typeof CFG!=="undefined" && CFG.anims===0) || REDUCED_MOTION){ ctx.clearRect(0,0,W,H); return; }
     ctx.clearRect(0,0,W,H); ctx.fillStyle = "#fff";
     const s = Math.min(innerWidth, innerHeight)/700;
@@ -1961,14 +1965,14 @@ const Snow = (function(){
     ctx.globalAlpha = 1;
   }
   function start(){
-    if(!cv){ cv = document.createElement("canvas"); cv.id = "snowfx"; cv.setAttribute("aria-hidden","true"); document.body.appendChild(cv);
+    if(!cv){ cv = document.createElement("canvas"); cv.id = "snowfx"; cv.setAttribute("aria-hidden","true"); $("#game").insertBefore(cv, $("#game").firstChild);
       ctx = cv.getContext("2d"); addEventListener("resize", ()=>{ if(raf) size(); }); }
     size(); if(!raf){ last = 0; raf = requestAnimationFrame(frame); }
   }
   function stop(){ if(raf){ cancelAnimationFrame(raf); raf = 0; } if(ctx) ctx.clearRect(0,0,W,H); }
   return {start, stop};
 })();
-applyTheme(store.get("gb_theme", "classic"));
+applyTheme(store.get("gb_theme", "winter"));   // winter is the default for now (12/14/2026); the setup button switches it
 
 /* ---------- full screen ---------- */
 // standard API, with the webkit/ms prefixes older ViewBoard browsers and iPads use

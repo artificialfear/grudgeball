@@ -54,7 +54,7 @@ Keep sets in a Google Sheet and every board picks up the latest version:
 Sheet sets are cached on the device, so the game still works offline. To share sets with another director, send them the sheet link; they connect it the same way (or make a copy to edit their own).
 
 ## Winter theme
-On the setup screen, tap **🎨 Theme: Classic** to switch to **❄️ Theme: Winter** (tap again to switch back). The choice is saved on that board. Winter turns the lair into an ice cave, the fire strip into a snowdrift, the mystery blocks into ice blocks and the stage into a frozen grid, adds falling snow, and attacks fly as snowballs. Hearts and team colors don't change. Snow stops when animations are off. The winter art is generated from the classic art by `tools/make_winter_art.py` (assets/w_*.png/jpg/gif).
+Winter is the default look for now. On the setup screen, tap **❄️ Theme: Winter** to switch to **🎨 Theme: Classic** (tap again to switch back). The choice is saved on that board. Winter turns the lair into an ice cave, the fire strip into a snowdrift, the mystery blocks into ice blocks and the stage into a frozen grid, adds falling snow behind the board, and attacks fly as snowballs. Hearts and team colors don't change. Snow stops when animations are off. The winter art is generated from the classic art by `tools/make_winter_art.py` (assets/w_*.png/jpg/gif).
 
 ## Full screen
 

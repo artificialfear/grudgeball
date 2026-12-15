@@ -162,7 +162,7 @@ const RemoteHost = (function(){
         try{ handle(d); }catch(e){ console.error(e); }
       });
       c.on("close", ()=>{ conns = conns.filter(x=>x!==c); update(); });
-      c.on("error", ()=>{});
+      c.on("error", e=>{ console.warn("Remote connection error", e && (e.type || e.message || e)); });
     });
     p.on("disconnected", ()=>{ if(p!==peer) return; status = "wait"; update(); setTimeout(()=>{ try{ if(p===peer && !p.destroyed && p.disconnected) p.reconnect(); }catch(e){} }, 2000); });
     p.on("error", e=>{
@@ -204,12 +204,39 @@ const RemoteHost = (function(){
     const scr = onScreen("#game") ? "game" : onScreen("#endscreen") ? "end" : "setup";
     const saved = store.get(gameKey(), null);
     const audioOK = !document.getElementById("splash") && !!(actx ? actx.state!=="suspended" : true);
-    return { type:"state", screen:scr, S:S||null, undo:UNDO.length, listening, sound:soundOn, audioOK,
+    return { type:"state", screen:scr, S:slimState(), undo:UNDO.length, listening, sound:soundOn, audioOK,
       resume: scr==="setup" && !!(saved && saved.S && !saved.S.over), set:CFG.set, teamsCfg:CFG.teams,
       profiles:Object.keys(PROFILES.list), profile:PROFILES.active,
       endTitle: scr==="end" ? (($("#endscreen h1")||{}).innerHTML||"") : "", timer:timerInfo() };
   }
-  function send(c, msg){ try{ if(c.open) c.send(msg); }catch(e){} }
+  // The remote doesn't need the question log or the hidden questions in the other boxes. Sending the whole game
+  // made the message grow every question until it passed PeerJS's 16,300-byte JSON limit (~30 min into a game),
+  // after which every update was silently dropped and the remote froze (12/14/2026).
+  const MAX_MSG = 15500;
+  function slimState(){
+    if(!S) return null;
+    const cb = S.cur ? S.cur.box : null;
+    const slim = Object.assign({}, S, {
+      log: undefined,
+      boxes: (S.boxes||[]).map((b,i)=> i===cb ? b : {kind:b.kind, opened:b.opened, item:b.item, media: b.media ? {type:b.media.type, staff: b.media.staff ? true : undefined} : null})
+    });
+    return slim;
+  }
+  function send(c, msg){
+    try{
+      if(!c.open) return;
+      if(msg && msg.type==="state"){
+        let n = new TextEncoder().encode(JSON.stringify(msg)).length;
+        if(n >= MAX_MSG && msg.S && msg.S.boxes){   // last resort: drop the current box's music data (the answer text still goes)
+          const cb = msg.S.cur ? msg.S.cur.box : null;
+          msg = Object.assign({}, msg, {S: Object.assign({}, msg.S, {boxes: msg.S.boxes.map((b,i)=> i===cb && b.media ? Object.assign({}, b, {media:{type:b.media.type}}) : b)})});
+          n = new TextEncoder().encode(JSON.stringify(msg)).length;
+          console.warn("Remote: state message was large; sent without the current music example", n);
+        }
+      }
+      c.send(msg);
+    }catch(e){ console.warn("Remote send failed", e); }
+  }
   function broadcast(msg){ conns.forEach(c=>send(c, msg)); }
   function sync(){ if(!conns.length || queued) return; queued = true; setTimeout(()=>{ queued = false; broadcast(snapshot()); }, 0); }
   function tick(){
