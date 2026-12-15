@@ -1937,6 +1937,7 @@ function applyTheme(t){
   document.body.classList.toggle("winter", w);
   const b = $("#themeBtn"); if(b) b.textContent = w ? "❄️ Theme: Winter" : "🎨 Theme: Classic";
   if(w) Snow.start(); else Snow.stop();
+  try{ if(typeof RemoteHost!=="undefined") RemoteHost.sync(); }catch(e){}
 }
 $("#themeBtn").onclick = e=>{ e.stopPropagation(); uiSel(); const t = isWinter() ? "classic" : "winter"; store.set("gb_theme", t); applyTheme(t);
   toast(t==="winter" ? "❄️ Winter theme on" : "🎨 Classic theme on", t==="winter" ? "cyan" : ""); };
@@ -1965,6 +1966,7 @@ const Snow = (function(){
     ctx.globalAlpha = 1;
   }
   function start(){
+    if(new URLSearchParams(location.search).has("remote")) return;   // the remote page has no board to snow on
     if(!cv){ cv = document.createElement("canvas"); cv.id = "snowfx"; cv.setAttribute("aria-hidden","true"); $("#game").insertBefore(cv, $("#game").firstChild);
       ctx = cv.getContext("2d"); addEventListener("resize", ()=>{ if(raf) size(); }); }
     size(); if(!raf){ last = 0; raf = requestAnimationFrame(frame); }

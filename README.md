@@ -67,6 +67,10 @@ Run the game from an iPad or a computer while it shows on the viewboard. The boa
 3. The controller shows **the answer privately**, every host button (Correct/Wrong, Steal/Pass, MADE IT/MISSED, +1 heart, attack targets, items, Undo, ± Hearts, Final round, End game), the timer, the teams and the mystery boxes. Sounds play on the board.
 - Computer keyboard: C correct, W wrong, S steal, P pass, Enter next, M made, X missed, H +1 heart, 1–8 attack a team, L play sound, T restart timer, A show answer on board, U or Ctrl+Z undo, F final round.
 - Both devices need to be online; they connect directly over the Wi-Fi (through a relay if the network won't allow a direct link). Connection setup uses the free PeerJS service; no game data is stored anywhere.
+- **Layout:** the big buttons for the current step sit at the bottom of the card, where your thumbs are. The bottom bar is just **Undo**, **Final round** and **☰ More** (Skip turn, Answer key, Report, Board sound, Refresh from board, keyboard keys, End game…). The team panel shows hearts, held items, ☠ sudden death, who's **next up** and the next shooter number. Turn the iPad sideways for teams on the right; upright or on a phone, teams show as a strip on top.
+- **Is it live?** Top right shows **● live**, **out of date**, or **no reply**. If the remote stops getting updates, a red banner appears and it fixes itself within a few seconds (tap the banner to try right away).
+- **Picking a box:** shows how many are left; **🎲 Random box** picks one for you. During a steal, the steal order shows who's next.
+- The timer turns orange in the last 5 seconds and red at 0. The remote matches the board's Classic/Winter theme.
 - The remote stays on after a refresh until you tap **Turn off remote**. Tap **New code** if a student sees the code.
 - If the board was refreshed, tap it once (TAP TO START) so it can play sounds; the controller shows a reminder.
 
@@ -114,4 +118,5 @@ Each file is one set: a `# Set: Name` line, then `Question | Answer` lines. Run 
 - `src/remote.js`: the remote control (both the board side and the controller).
 - `lib/peerjs.min.js` (PeerJS 1.5.4, MIT, `lib/LICENSE-peerjs`) connects the devices; `lib/qrcode.js` (qrcode-generator, MIT) draws the QR code. Both are built into `index.html`.
 - `tests/remote_e2e.py` + `tests/peer-test-server.js`: a two-device test of the remote against a local connection server.
+- `tests/remote_redesign_e2e.py`: walks every remote phase on iPad landscape, portrait and phone (screenshots to $SHOTS).
 - `build.py`: rebuilds `index.html` from the source and the art (`python3 build.py`).

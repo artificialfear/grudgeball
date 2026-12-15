@@ -50,7 +50,7 @@ function remoteExtraParams(){
   .rc-banner{display:none;margin:10px 14px 0;padding:10px 14px;border-radius:10px;background:#5a3b00;border:2px solid var(--gold);font-weight:700;font-size:16px}
   .rc-banner.show{display:block}
   .rc-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:12px 14px;align-content:start}
-  @media (min-width:900px){ .rc-body{grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);align-items:start} }
+  @media (min-width:900px){ .rc-body{grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);align-items:stretch;align-content:stretch} }
   .rc-turn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:17px;margin-bottom:10px}
   .rc-chip{display:inline-block;padding:4px 10px;border-radius:8px;color:#fff;font-family:"Press Start 2P";font-size:12px;text-shadow:2px 2px 0 #000;vertical-align:middle}
   .rc-pill{display:inline-block;padding:4px 8px;border-radius:6px;font-family:"Press Start 2P";font-size:10px;background:var(--gold);color:#000;vertical-align:middle}
@@ -101,15 +101,77 @@ function remoteExtraParams(){
   .rc-bottom .rc-mini{flex:1 1 auto;min-height:48px}
   .rc-panel{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(13,6,18,0.95);border-radius:12px;padding:16px;z-index:3;overflow-y:auto}
   .rc-keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:16px} .rc-keys kbd{font-family:"Press Start 2P";font-size:11px;background:#fff;color:#000;border-radius:5px;padding:4px 6px;text-align:center}
-  .rc-toasts{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;z-index:20;pointer-events:none;width:min(92vw,560px)}
-  .rc-toast{background:rgba(0,0,0,0.93);border:2px solid var(--gold);border-radius:10px;padding:8px 14px;font-weight:700;font-size:16px;text-align:center;animation:rcToast 3s forwards}
+  .rc-toasts{position:fixed;right:12px;top:58px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;z-index:20;pointer-events:none;max-width:min(70vw,420px)}
+  .rc-toast{background:rgba(0,0,0,0.9);border:2px solid var(--gold);border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px;text-align:right;animation:rcToast 2.2s forwards}
   .rc-toast.green{border-color:#3dff7a} .rc-toast.red{border-color:#ff3b3b} .rc-toast.cyan{border-color:#3ad7ff}
   @keyframes rcToast{0%{opacity:0;transform:translateY(10px)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
   .rc-wait{text-align:center;padding:40px 10px;font-size:20px;line-height:1.5}
   .rc-help{color:var(--dim);font-size:14px;margin-top:10px}
+  /* ---- 12/14/2026 redesign: big thumb buttons low on the screen, freshness, menu, theme, compact portrait ---- */
+  .rc-main{display:flex;flex-direction:column;min-height:0}
+  .rc-card{flex:1;display:flex;flex-direction:column}
+  .rc-act{margin-top:auto;padding-top:14px}
+  .rc-btns.big{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+  .rc-btns.big .rc-b{min-height:clamp(96px,17vh,190px);font-size:clamp(17px,2.3vw,25px);border-width:4px;border-radius:18px}
+  .rc-btns.big .rc-b .k{font-size:14px}
+  .rc-targets.big{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+  .rc-targets.big .rc-target{min-height:clamp(90px,15vh,170px);font-size:clamp(14px,1.9vw,19px);border-width:4px;border-radius:18px}
+  .rc-targets.big .rc-target small{font-size:16px;margin-top:6px}
+  .rc-boxes{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:9px}
+  .rc-box{font-size:15px}
+  .rc-box.opened{opacity:.35}
+  .rc-pickbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .rc-left{font-family:"Press Start 2P";font-size:13px;color:var(--gold)}
+  .rc-pickbar .rc-b{min-height:56px;margin-left:auto;font-size:13px;padding:8px 14px}
+  .rc-tnum{font-size:32px;min-width:100px}
+  .rc-tnum.warn{color:#ff9d00;border-color:#ff9d00}
+  .rc-tnum.out{color:#fff;background:#b3121b;border-color:#ff3b3b;animation:pulse .6s infinite}
+  .rc-tbar{height:16px;border-radius:8px}
+  .rc-fresh{font-size:13px;color:#3dff7a;font-weight:700;white-space:nowrap}
+  .rc-fresh.stale{color:#ff9d00} .rc-fresh.dead{color:#ff3b3b}
+  .rc-stale{display:none;margin:10px 14px 0;padding:14px 16px;border-radius:12px;background:#7a1010;border:3px solid #ff3b3b;font-weight:700;font-size:18px;cursor:pointer;animation:pulse 1.4s infinite}
+  .rc-stale.show{display:block}
+  .rc-order{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px;font-size:14px;color:var(--dim)}
+  .rc-order .rc-chip.done{opacity:.35;text-decoration:line-through} .rc-order .rc-chip.now{outline:3px solid #fff;outline-offset:2px}
+  .rc-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:6px}
+  .rc-menu .rc-b{min-height:70px;font-size:14px}
+  .rc-bottom{flex-wrap:nowrap}
+  .rc-bottom .rc-mini{flex:1 1 0;min-height:58px;font-size:18px}
+  .rc-team.sdcard{border-color:#ff3b3b;background:rgba(120,10,16,0.45)}
+  .rc-badge.next{background:rgba(255,255,255,0.22)} .rc-badge.shoot{background:#5a3b00}
+  /* portrait iPad / phone: a compact strip of teams above the action card, so the big buttons stay on screen */
+  @media (max-width:899px){
+    .rc-side{order:-1}
+    #rcTeams{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+    #rcTeams .rc-team{flex:0 0 auto;min-width:150px;max-width:240px;margin:0;padding:7px 8px}
+    #rcTeams .rc-tfx{font-size:12px} #rcTeams .rc-hearts{font-size:15px} #rcTeams .rc-item{width:38px;height:38px}
+    .rc-teamshead{margin-bottom:6px}
+    .rc-card{min-height:58vh}
+  }
+  /* phones: the two big buttons side by side so neither hides under the bottom bar */
+  @media (max-width:560px){
+    .rc-card{min-height:0}
+    .rc-btns.big{grid-template-columns:1fr 1fr;gap:10px}
+    .rc-btns.big .rc-b{min-height:96px;font-size:16px;padding:6px}
+    .rc-targets.big{grid-template-columns:1fr 1fr;gap:10px}
+    .rc-targets.big .rc-target{min-height:86px;font-size:13px}
+    .rc-bottom .rc-mini{font-size:15px;min-height:52px;padding:6px}
+    .rc-fresh{font-size:12px}
+  }
+  /* winter theme (follows the board) */
+  body.winter #remote{background:radial-gradient(ellipse at 50% 0%,#12345a,var(--bg) 60%)}
+  body.winter .rc-card{background:rgba(11,24,48,0.85)}
+  body.winter .rc-b:not(.good):not(.bad):not(.blue):not(.gold):not(.ghost){background:#13294b} body.winter .rc-b.gold{background:#1d5a8a}
+  body.winter .rc-box{background:#1d5a8a;border-color:rgba(159,231,255,0.6)}
+  body.winter .rc-title{text-shadow:2px 2px 0 #1f6fb8}
+  body.winter .rc-mini.on{background:#1d5a8a}
+  body.winter .rc-adj button{background:#13294b}
+  body.winter .rc-panel{background:rgba(5,13,28,0.96)}
+  body.winter .rc-q .tag{color:#1d5a8a}
+  body.winter .rc-team.cur{box-shadow:0 0 14px rgba(159,231,255,0.45)}
+  body.winter .rc-banner{background:#0e2f52}
   /* touch screens (iPad): no keyboard hints */
-  @media (hover:none) and (pointer:coarse){ .rc-b .k, .kbdonly, .rc-bottom [data-ra="ui:keys"]{display:none} }
-  @media (max-width:700px){ .rc-toasts{bottom:190px} }
+  @media (hover:none) and (pointer:coarse){ .rc-b .k, .kbdonly, .rc-bottom [data-ra="ui:keys"], .rc-menu [data-ra="ui:keys"]{display:none} }
   @media (max-width:520px){ .rc-title{font-size:11px} .rc-b{font-size:12px;min-height:58px} .rc-q{font-size:19px} .rc-ans{font-size:18px} }
   `;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -119,7 +181,7 @@ function remoteExtraParams(){
    BOARD SIDE
 ============================================================ */
 const RemoteHost = (function(){
-  let peer = null, conns = [], status = "off", errMsg = "", queued = false, lastTick = 0, idRetries = 0, restartT = null, watchT = null;
+  let peer = null, conns = [], status = "off", errMsg = "", queued = false, lastTick = 0, idRetries = 0, restartT = null, watchT = null, ver = 0;   // ver: counts state updates, so a remote can tell it missed one
   // Heartbeat (12/14/2026): a remote pings every few seconds; a connection that has pinged before and then goes
   // silent for DEAD_MS is treated as dead and dropped (WebRTC can die without a 'close' event).
   const DEAD_MS = 20000;
@@ -158,7 +220,7 @@ const RemoteHost = (function(){
           }
           return;
         }
-        if(d && d.type==="ping"){ c.__pings = true; send(c, {type:"pong"}); return; }
+        if(d && d.type==="ping"){ c.__pings = true; send(c, {type:"pong", v:ver}); return; }
         try{ handle(d); }catch(e){ console.error(e); }
       });
       c.on("close", ()=>{ conns = conns.filter(x=>x!==c); update(); });
@@ -207,7 +269,8 @@ const RemoteHost = (function(){
     return { type:"state", screen:scr, S:slimState(), undo:UNDO.length, listening, sound:soundOn, audioOK,
       resume: scr==="setup" && !!(saved && saved.S && !saved.S.over), set:CFG.set, teamsCfg:CFG.teams,
       profiles:Object.keys(PROFILES.list), profile:PROFILES.active,
-      endTitle: scr==="end" ? (($("#endscreen h1")||{}).innerHTML||"") : "", timer:timerInfo() };
+      endTitle: scr==="end" ? (($("#endscreen h1")||{}).innerHTML||"") : "", timer:timerInfo(),
+      v: ver, theme: document.body.classList.contains("winter") ? "winter" : "classic" };
   }
   // The remote doesn't need the question log or the hidden questions in the other boxes. Sending the whole game
   // made the message grow every question until it passed PeerJS's 16,300-byte JSON limit (~30 min into a game),
@@ -238,7 +301,7 @@ const RemoteHost = (function(){
     }catch(e){ console.warn("Remote send failed", e); }
   }
   function broadcast(msg){ conns.forEach(c=>send(c, msg)); }
-  function sync(){ if(!conns.length || queued) return; queued = true; setTimeout(()=>{ queued = false; broadcast(snapshot()); }, 0); }
+  function sync(){ if(!conns.length || queued) return; queued = true; setTimeout(()=>{ queued = false; ver++; broadcast(snapshot()); }, 0); }
   function tick(){
     if(!conns.length) return;
     const now = performance.now(); if(now - lastTick < 240 && timerState.running) return; lastTick = now;
@@ -347,6 +410,9 @@ const RemoteCtl = (function(){
   // even though no 'close' fired (that's how the MacBook remote froze ~30 min into a game) -> reconnect.
   const PING_MS = 4000, DEAD_MS = 12000;
   let lastHeard = 0, everConnected = false;
+  // Freshness (12/14/2026): the board numbers its updates (v) and repeats the latest number in every pong.
+  // If a pong says the board is ahead of the last update we got, updates are being lost even though the link is up.
+  let stV = -1, staleSince = 0, resyncAt = 0, resyncs = 0;
 
   function init(c, k){
     code = (c||"").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 8);
@@ -354,10 +420,11 @@ const RemoteCtl = (function(){
     document.title = "Grudge Ball Remote";
     document.body.insertAdjacentHTML("beforeend", `<section id="remote">
       <div class="rc-top"><div class="rc-conn wait" id="rcConn"><span class="dot"></span>Connecting…</div>
-        <div class="rc-title">GRUDGE BALL <span>REMOTE</span></div></div>
+        <span class="rc-fresh" id="rcFresh"></span><div class="rc-title">GRUDGE BALL <span>REMOTE</span></div></div>
+      <div class="rc-stale" id="rcStale" data-ra="ui:resync"></div>
       <div class="rc-banner" id="rcBanner"></div>
-      <div class="rc-body"><div><div class="rc-turn" id="rcTurn"></div><div id="rcTimer"></div><div class="rc-card" id="rcCard"></div></div>
-        <div><div class="rc-teamshead">TEAMS <button class="rc-mini" data-ra="ui:adjust" id="rcAdjBtn">± Hearts</button></div><div id="rcTeams"></div></div></div>
+      <div class="rc-body"><div class="rc-main"><div class="rc-turn" id="rcTurn"></div><div id="rcTimer"></div><div class="rc-card" id="rcCard"></div></div>
+        <div class="rc-side"><div class="rc-teamshead">TEAMS <button class="rc-mini" data-ra="ui:adjust" id="rcAdjBtn">± Hearts</button></div><div id="rcTeams"></div></div></div>
       <div class="rc-bottom" id="rcBottom"></div><div class="rc-toasts" id="rcToasts"></div></section>`);
     const root = $("#remote");
     root.addEventListener("click", onClick);
@@ -367,6 +434,7 @@ const RemoteCtl = (function(){
       if(!connected) connect(); else if(performance.now() - lastHeard > PING_MS*2) heartbeat(true); } });
     setInterval(()=>heartbeat(false), PING_MS);
     setInterval(drawTimer, 100);
+    setInterval(drawFresh, 1000);
     if(!code){ renderAll(); setConn("err", "No room code in the link — open the link shown on the board."); return; }
     if(!key){ renderAll(); setConn("err", "This link is missing its key. On the board, tap 📱 and scan the code again."); return; }
     connect(); renderAll();
@@ -376,6 +444,29 @@ const RemoteCtl = (function(){
     if(performance.now() - lastHeard > DEAD_MS){ connected = false; setConn("err", "Lost the board — reconnecting…"); connect(); return; }
     try{ conn.send({type:"ping"}); }catch(e){ connected = false; retry(); }
     if(now) setTimeout(()=>heartbeat(false), 3000);
+  }
+  // ask the board for a fresh copy of the game; if that doesn't fix it, reconnect from scratch
+  function resync(manual){
+    if(!conn || denied) return;
+    const now = performance.now();
+    if(!connected || resyncs >= 1 || (manual && now - lastHeard > 6000)){ resyncs = 0; staleSince = 0; connect(); return; }
+    resyncs++; resyncAt = now;
+    try{ conn.send({type:"hello", key}); }catch(e){ connect(); }
+  }
+  function drawFresh(){
+    const el = $("#rcFresh"), bn = $("#rcStale"); if(!el || !bn) return;
+    const now = performance.now();
+    let cls = "", txt = "", warn = "";
+    if(connected && st){
+      const quiet = (now - lastHeard)/1000, stale = staleSince && now - staleSince > 3000;
+      if(quiet > 6){ cls = "dead"; txt = `no reply ${Math.floor(quiet)}s`; warn = "⚠ Lost touch with the board — reconnecting… (tap to try now)"; }
+      else if(stale){ cls = "stale"; txt = "out of date";
+        warn = "⚠ This remote isn't getting updates from the board. Fixing it… (tap to try now)";
+        if(now - resyncAt > 5000) resync(false); }
+      else { txt = "● live"; resyncs = 0; }
+    }
+    el.className = "rc-fresh " + cls; el.textContent = txt;
+    bn.textContent = warn; bn.classList.toggle("show", !!warn);
   }
   async function keepAwake(){ try{ if(!wake && navigator.wakeLock) wake = await navigator.wakeLock.request("screen"); }catch(e){} }
 
@@ -420,9 +511,16 @@ const RemoteCtl = (function(){
   function onData(d){
     if(!d || typeof d!=="object") return;
     lastHeard = performance.now();
-    if(d.type==="pong") return;
+    if(d.type==="pong"){
+      if(typeof d.v==="number" && d.v > stV){ if(!staleSince) staleSince = performance.now(); } else staleSince = 0;
+      return;
+    }
     if(d.type==="denied"){ denied = true; connected = false; setConn("err", d.msg || "The board refused this remote."); try{ conn && conn.close(); }catch(e){} try{ peer && peer.destroy(); }catch(e){} return; }
-    if(d.type==="state"){ st = d; S = d.S; setTimer(d.timer); renderAll(); }
+    if(d.type==="state"){
+      st = d; S = d.S; if(typeof d.v==="number") stV = d.v; staleSince = 0;
+      if(d.theme) document.body.classList.toggle("winter", d.theme==="winter");
+      setTimer(d.timer); renderAll(); drawFresh();
+    }
     else if(d.type==="tick"){ setTimer(d.timer); if(st && st.listening!==d.listening){ st.listening = d.listening; renderCard(); } }
     else if(d.type==="toast"){ toastLocal(d.msg, d.cls); }
   }
@@ -431,7 +529,7 @@ const RemoteCtl = (function(){
   function toastLocal(msg, cls=""){
     const box = $("#rcToasts"); if(!box) return;
     const d = document.createElement("div"); d.className = "rc-toast " + cls; d.innerHTML = msg; box.appendChild(d);
-    while(box.children.length>2) box.firstChild.remove(); setTimeout(()=>d.remove(), 3000);
+    while(box.children.length>2) box.firstChild.remove(); setTimeout(()=>d.remove(), 2200);
   }
 
   /* ---- drawing ---- */
@@ -459,9 +557,10 @@ const RemoteCtl = (function(){
     if(!show){ if(el.innerHTML) el.innerHTML = ""; return; }
     const waiting = st.listening || (S.phase==="question" && isListen(curBox()) && !S.cur.heard && !tmr.running);
     const left = timeLeft(), s = Math.ceil(left), frac = tmr.total ? left/tmr.total : 0;
-    const cls = waiting ? "wait" : (s<=5 && s>0 && tmr.running) ? "low" : "";
-    const txt = waiting ? "🎧" : s===0 ? "TIME" : s;
-    el.innerHTML = `<div class="rc-timer"><div class="rc-tnum ${cls}">${txt}</div><div class="rc-tbar"><i style="width:${Math.round(frac*100)}%;background:${frac>.34?"var(--gold)":"var(--red)"}"></i></div></div>`;
+    const cls = waiting ? "wait" : (s===0 && tmr.total) ? "out" : (s<=5 && tmr.running) ? "warn" : "";
+    const txt = waiting ? "🎧" : (s===0 && tmr.total) ? "TIME" : s;
+    const col = s===0 ? "var(--red)" : s<=5 ? "#ff9d00" : "var(--gold)";
+    el.innerHTML = `<div class="rc-timer"><div class="rc-tnum ${cls}">${txt}</div><div class="rc-tbar"><i style="width:${Math.round(frac*100)}%;background:${col}"></i></div></div>`;
   }
   function targetsNow(){
     if(!inGame()) return [];
@@ -469,8 +568,8 @@ const RemoteCtl = (function(){
     if(S.phase==="shoot" && S.cur.pending && !S.cur.heartsOnly && T(S.cur.shooter).status==="alive") return validTargets(S.cur.shooter);
     return [];
   }
-  function targetButtons(list){
-    return `<div class="rc-targets">${list.map(i=>`<button class="rc-target ${wouldGangUp(i)?"gang":""}" style="background:${T(i).color}" data-ra="target" data-rx="${i}">
+  function targetButtons(list, big){
+    return `<div class="rc-targets${big?" big":""}">${list.map(i=>`<button class="rc-target ${wouldGangUp(i)?"gang":""}" style="background:${T(i).color}" data-ra="target" data-rx="${i}">
       ${esc(T(i).name)}<small>${T(i).hearts} ♥<span class="kbdonly"> · key ${i+1}</span>${wouldGangUp(i)?" · ⚠ gives them a bonus turn":""}</small></button>`).join("")}</div>`;
   }
   function questionBlock(b){
@@ -487,8 +586,8 @@ const RemoteCtl = (function(){
       h = `<div class="rc-h">THE BOARD IS ON THE SETUP SCREEN</div>
         ${(st.profiles||[]).length>1 ? `<div class="rc-msg">Class:</div><div class="rc-btns">${st.profiles.map(p=>btn("profile", esc(p), p===st.profile?"gold":"", "", p)).join("")}</div>` : ""}
         <div class="rc-msg">Question set: <b>${esc(st.set||"")}</b> · ${st.teamsCfg} teams</div>
-        <div class="rc-btns">${btn("start","▶ Start new game","good")}${st.resume?btn("resume","⏯ Resume game","gold"):""}</div>
-        <div class="rc-help">Team names, timers and items are set on the board.</div>`;
+        <div class="rc-help">Team names, timers and items are set on the board.</div>
+        <div class="rc-act"><div class="rc-btns big">${btn("start","▶ Start new game","good")}${st.resume?btn("resume","⏯ Resume game","gold"):""}</div></div>`;
     }
     else if(st.screen==="end" && S){
       const ranked = S.teams.map((t,i)=>({t,i})).sort((a,b)=>(b.t.status==="out"?-1:b.t.hearts)-(a.t.status==="out"?-1:a.t.hearts));
@@ -499,11 +598,12 @@ const RemoteCtl = (function(){
       const p = S.phase, ti = S.turnTeam, c = S.cur;
       if(p==="pick"){
         const left = S.boxes.filter(b=>!b.opened).length;
-        h = `<div class="rc-h">${esc(T(ti).name.toUpperCase())}: PICK A MYSTERY BOX</div><div class="rc-msg">Students can tap the board, or tap the number they call out:</div>
+        h = `<div class="rc-h">${esc(T(ti).name.toUpperCase())}: PICK A MYSTERY BOX</div>
+          <div class="rc-pickbar"><span class="rc-left">${left} LEFT</span><span class="rc-help" style="margin:0">Tap the number they call out (or they tap the board).</span>${left?btn("ui:random","🎲 Random box","gold"):""}</div>
           <div class="rc-boxes">${S.boxes.map((b,i)=> b.opened
             ? `<div class="rc-box opened">${b.kind==="item" ? `<img src="${ITEMS[b.item].icon}" alt="">` : b.media ? (b.media.type==="listen"?"🎧":"🎼") : "?"}</div>`
             : `<button class="rc-box" data-ra="pick" data-rx="${i}">${i+1}</button>`).join("")}</div>
-          ${left===0 ? `<div class="rc-btns">${btn("reshuffle","All opened — Reshuffle","gold")}</div>` : ""}`;
+          ${left===0 ? `<div class="rc-act"><div class="rc-btns big">${btn("reshuffle","All opened — Reshuffle","gold")}</div></div>` : ""}`;
       }
       else if(p==="question" || p==="steal" || p==="reveal"){
         const b = curBox(), listen = isListen(b);
@@ -511,18 +611,20 @@ const RemoteCtl = (function(){
         const playBtn = listen ? btn("play", st.listening ? "♪ Playing on the board…" : (c.heard || p!=="question") ? "▶ Play again" : "▶ Play the sound", "blue", "L", undefined, st.listening) : "";
         if(p==="question"){
           h += `<div class="rc-msg">${chip(ti)} is answering.${T(ti).status==="sd"?' <b style="color:var(--red)">Sudden death: wrong = OUT.</b>':""}${listen && !c.heard?" The clock starts after the sound plays.":""}</div>
-            <div class="rc-btns">${btn("correct","✓ Correct","good","C")}${btn("wrong","✗ Wrong","bad","W")}</div>
-            <div class="rc-btns">${playBtn}${btn("timer","↻ Restart timer","ghost","T")}${btn("peek", c.answerShown?"Answer is on the board":"👁 Show answer on board","ghost","A",undefined,!!c.answerShown)}</div>`;
+            <div class="rc-btns">${playBtn}${btn("timer","↻ Restart timer","ghost","T")}${btn("peek", c.answerShown?"Answer is on the board":"👁 Show answer on board","ghost","A",undefined,!!c.answerShown)}</div>
+            <div class="rc-act"><div class="rc-btns big">${btn("correct","✓ Correct","good","C")}${btn("wrong","✗ Wrong","bad","W")}</div></div>`;
         }else if(p==="steal"){
           const si = c.stealList[c.si];
+          h += `<div class="rc-order">Steal order: ${c.stealList.map((x,j)=>`<span class="rc-chip ${j<c.si?"done":j===c.si?"now":""}" style="background:${T(x).color}">${esc(T(x).name)}</span>`).join('<span class="arr">→</span>')}</div>`;
           h += !c.stealing
             ? `<div class="rc-msg">${chip(si)} — <b>steal or pass?</b> (no answer in time = pass)</div>
-               <div class="rc-btns">${btn("stealgo","🖐 Steal","gold","S")}${btn("stealpass","Pass →","","P")}</div><div class="rc-btns">${playBtn}</div>`
+               ${playBtn?`<div class="rc-btns">${playBtn}</div>`:""}
+               <div class="rc-act"><div class="rc-btns big">${btn("stealgo","🖐 Steal","gold","S")}${btn("stealpass","Pass →","","P")}</div></div>`
             : `<div class="rc-msg">${chip(si)} <b>is stealing!</b>${T(si).status==="sd"?" Sudden death: wrong = OUT.":""}</div>
-               <div class="rc-btns">${btn("correct","✓ Correct","good","C")}${btn("wrong","✗ Wrong","bad","W")}</div>
-               <div class="rc-btns">${playBtn}${btn("timer","↻ Restart timer","ghost","T")}${btn("peek", c.answerShown?"Answer is on the board":"👁 Show answer on board","ghost","A",undefined,!!c.answerShown)}</div>`;
+               <div class="rc-btns">${playBtn}${btn("timer","↻ Restart timer","ghost","T")}${btn("peek", c.answerShown?"Answer is on the board":"👁 Show answer on board","ghost","A",undefined,!!c.answerShown)}</div>
+               <div class="rc-act"><div class="rc-btns big">${btn("correct","✓ Correct","good","C")}${btn("wrong","✗ Wrong","bad","W")}</div></div>`;
         }else{
-          h += `<div class="rc-msg">${c.revealMsg||""}</div><div class="rc-btns">${btn("next","Next turn →","gold","Enter")}${playBtn}</div>`;
+          h += `<div class="rc-msg">${c.revealMsg||""}</div>${playBtn?`<div class="rc-btns">${playBtn}</div>`:""}<div class="rc-act"><div class="rc-btns big">${btn("next","Next turn →","gold","Enter")}</div></div>`;
         }
       }
       else if(p==="item"){
@@ -535,27 +637,27 @@ const RemoteCtl = (function(){
           ${notes.map(n=>`<div class="rc-msg"><b>${esc(n)}</b></div>`).join("")}`;
         if(c.overflow){
           h += `<div class="rc-msg">${esc(t.name)} can only hold ${C("handLimit",2)} items. Throw one away:</div>
-            <div class="rc-btns">${t.inv.map((x,j)=>btn("discard",`Drop ${esc(ITEMS[x].short)}`,"",'',String(j))).join("")}${btn("discard",`Leave new ${esc(it.short)}`,"gold","","new")}</div>`;
+            <div class="rc-act"><div class="rc-btns big">${t.inv.map((x,j)=>btn("discard",`Drop ${esc(ITEMS[x].short)}`,"",'',String(j))).join("")}${btn("discard",`Leave new ${esc(it.short)}`,"gold","","new")}</div></div>`;
         }else{
           const label = c.taxed ? "Pick another box →" : k==="shots" ? "🏀 Start shooting" : (after==="again" ? "Pick another box →" : "End turn →");
-          h += `<div class="rc-btns">${btn("next", label, "gold", "Enter")}</div>`;
+          h += `<div class="rc-act"><div class="rc-btns big">${btn("next", label, "gold", "Enter")}</div></div>`;
         }
       }
       else if(p==="attack"){
         const a = c.attacker;
         h = `<div class="rc-h">${esc(T(a).name.toUpperCase())} ${c.noShots?"STOLE IT":"GOT IT RIGHT"} — ATTACK WHO?</div>
           ${S.lastAnswer?`<div class="rc-ans"><small>ANSWER</small>${esc(S.lastAnswer)}</div>`:""}
-          <div class="rc-msg">Tap a team${c.noShots?" (no shots on a steal)":""}.<span class="kbdonly"> Keys 1–${S.teams.length} work too.</span></div>${targetButtons(targetsNow())}`;
+          <div class="rc-msg">Tap a team${c.noShots?" (no shots on a steal)":""}.<span class="kbdonly"> Keys 1–${S.teams.length} work too.</span></div><div class="rc-act">${targetButtons(targetsNow(), true)}</div>`;
       }
       else if(p==="shoot"){
         const sh = T(c.shooter);
         const head = c.mode==="free" ? `FREE SHOTS — ${Math.min(FREE_SHOTS, FREE_SHOTS-c.shotsLeft+1)} OF ${FREE_SHOTS}` : `${esc(sh.name.toUpperCase())} SHOOTS 'TIL THEY MISS`;
-        h = `<div class="rc-h">${head}</div><div class="rc-msg">${c.shooterNo?`Shooter: <b>Player ${c.shooterNo}</b> · `:""}Baskets made: <b>${c.made}</b></div>`;
+        h = `<div class="rc-h">${head}</div><div class="rc-msg" style="font-size:22px">${c.shooterNo?`Shooter: <b>Player ${c.shooterNo}</b> · `:""}Baskets made: <b>${c.made}</b></div>`;
         if(c.pending){
           const tg = targetsNow();
           h += `<div class="rc-msg"><b>Basket!</b> +1 heart for ${esc(sh.name)}${tg.length?", or tap a team to attack":""}.</div>
-            <div class="rc-btns">${btn("madeheal","❤ +1 heart","good","H")}</div>${tg.length?targetButtons(tg):""}`;
-        }else h += `<div class="rc-btns">${btn("made","🏀 MADE IT","good","M")}${btn("miss","✗ MISSED","bad","X")}</div>`;
+            <div class="rc-act">${tg.length?targetButtons(tg, true):""}<div class="rc-btns big" style="margin-top:14px">${btn("madeheal","❤ +1 heart","good","H")}</div></div>`;
+        }else h += `<div class="rc-act"><div class="rc-btns big">${btn("made","🏀 MADE IT","good","M")}${btn("miss","✗ MISSED","bad","X")}</div></div>`;
       }
     }
     // overlays
@@ -580,6 +682,15 @@ const RemoteCtl = (function(){
         <div class="rc-targets">${opts.map(i=>`<button class="rc-target" style="background:${T(i).color}" data-ra="use" data-rx='${esc(JSON.stringify([ti,"fermata",i]))}'>${esc(T(i).name)}</button>`).join("")}</div>
         <div class="rc-btns">${btn("ui:close","Cancel","ghost")}</div></div>`;
     }
+    if(ui.panel==="more"){
+      const g = inGame();
+      h += `<div class="rc-panel"><div class="rc-h">☰ MORE</div><div class="rc-menu">
+        ${btn("ui:skip","⏭ Skip turn","","",undefined,!g)}${btn("ui:key","🔑 Answer key","","",undefined,!S)}${btn("ui:report","📋 Report","","",undefined,!S)}
+        ${btn("sound", st && !st.sound ? "🔇 Board sound: OFF" : "🔊 Board sound: ON", "", "", st && st.sound ? false : true)}
+        ${btn("ui:resync","↻ Refresh from board")}${btn("ui:keys","⌨ Keyboard keys")}
+        ${btn("ui:end","🏆 End game…","bad","",undefined,!g)}</div>
+        <div class="rc-btns">${btn("ui:close","Close","ghost")}</div></div>`;
+    }
     if(ui.panel==="keys") h += `<div class="rc-panel"><div class="rc-h">⌨ KEYBOARD SHORTCUTS</div><div class="rc-keys">
       <kbd>C</kbd><span>Correct</span><kbd>W</kbd><span>Wrong</span><kbd>S</kbd><span>Steal</span><kbd>P</kbd><span>Pass</span>
       <kbd>Enter</kbd><span>Next turn / continue</span><kbd>M</kbd><span>Made it</span><kbd>X</kbd><span>Missed</span><kbd>H</kbd><span>+1 heart after a basket</span>
@@ -593,39 +704,40 @@ const RemoteCtl = (function(){
     const el = $("#rcTeams"); if(!el) return;
     $("#rcAdjBtn").classList.toggle("on", ui.adjust);
     if(!S || !st || st.screen==="setup"){ el.innerHTML = `<div class="rc-help">Teams show here once a game starts.</div>`; return; }
-    const tg = targetsNow();
+    const g = inGame(), nx = g ? nextUp() : null, players = C("players", 0);
     el.innerHTML = S.teams.map((t,i)=>{
       const fx = [];
+      if(t.status==="sd") fx.push(`<span class="rc-badge sd">☠ SUDDEN DEATH</span>`);
+      if(t.status==="out") fx.push(`<span class="rc-badge sd">OUT</span>`);
+      if(g && i===nx && i!==S.turnTeam) fx.push(`<span class="rc-badge next">next up</span>`);
+      if(g && players && t.status!=="out"){
+        const now = S.phase==="shoot" && S.cur.shooter===i && S.cur.shooterNo;
+        fx.push(`<span class="rc-badge shoot">🏀 ${now ? `shooting: P${S.cur.shooterNo}` : `next shooter: P${t.nextShooter||1}`}</span>`);
+      }
       const hitBy = (S.prevAttacks && S.prevAttacks[i]) || [];
       if(hitBy.length && t.status!=="out") fx.push(`<span class="rc-badge hit">⚔ hit by ${esc(hitBy.map(a=>T(a).name).join(" & "))}</span>`);
-      if(t.status==="sd") fx.push(`<span class="rc-badge sd">SUDDEN DEATH</span>`);
-      if(t.status==="out") fx.push(`<span class="rc-badge sd">OUT</span>`);
       if(t.shield) fx.push(`<span class="rc-badge">🛡 shield</span>`);
       if(t.ring>0) fx.push(`<span class="rc-badge">💍 lifesteal</span>`);
       if(t.sword>0) fx.push(`<span class="rc-badge">⚔ 2× ×${t.sword}</span>`);
       if(t.metronome) fx.push(`<span class="rc-badge">⏱ +10s</span>`);
       if(S.repeatTeam===i) fx.push(`<span class="rc-badge">𝄇 repeat</span>`);
       if(t.fermata) fx.push(`<span class="rc-badge">held</span>`);
-      const can = inGame() && canUseItems(i);
+      const can = g && canUseItems(i);
       const inv = t.inv.map(k=>`<button class="rc-item ${can && !itemBlockReason(i,k)?"ready":""}" data-ra="item" data-rx='${esc(JSON.stringify([i,k]))}' title="${esc(ITEMS[k].name)}"><img src="${ITEMS[k].icon}" alt="${esc(ITEMS[k].short)}"></button>`).join("");
-      const cls = ["rc-team", i===S.turnTeam?"cur":"", t.status==="out"?"out":"", tg.includes(i)?"target":"", tg.includes(i)&&wouldGangUp(i)?"gang":""].join(" ");
-      return `<div class="${cls}" ${tg.includes(i)?`data-ra="target" data-rx="${i}"`:""}>
+      const cls = ["rc-team", i===S.turnTeam?"cur":"", t.status==="out"?"out":"", t.status==="sd"?"sdcard":""].join(" ");
+      return `<div class="${cls}">
         <div class="rc-tn" style="background:${t.color}">${i+1}. ${esc(t.name)}</div>
         <div class="rc-hearts"><img src="${A.heart}" alt="">${t.hearts}</div>
         <div class="rc-tfx">${fx.join("")}<div class="rc-inv">${inv}</div>${ui.adjust?`<div class="rc-adj"><button data-ra="adjust" data-rx="[${i},-1]">−</button><button data-ra="adjust" data-rx="[${i},1]">+</button></div>`:""}</div></div>`;
     }).join("");
   }
+  // bottom bar: only what you use every few minutes; everything else is in ☰ More
   function renderBottom(){
     const el = $("#rcBottom"); if(!el) return;
     const g = inGame();
     el.innerHTML = `<button class="rc-mini" data-ra="undo" ${st && st.screen==="game" && st.undo ? "" : "disabled"}>↶ Undo</button>
       <button class="rc-mini ${S&&S.final?"on":""}" data-ra="ui:final" ${g?"":"disabled"}>🏁 Final round</button>
-      <button class="rc-mini" data-ra="ui:skip" ${g?"":"disabled"}>⏭ Skip turn</button>
-      <button class="rc-mini" data-ra="ui:key" ${S?"":"disabled"}>🔑 Answer key</button>
-      <button class="rc-mini" data-ra="ui:report" ${S?"":"disabled"}>📋 Report</button>
-      <button class="rc-mini" data-ra="ui:end" ${g?"":"disabled"}>🏆 End game</button>
-      <button class="rc-mini" data-ra="sound" data-rx="${st && st.sound ? "false" : "true"}">${st && !st.sound ? "🔇 Board sound off" : "🔊 Board sound on"}</button>
-      <button class="rc-mini" data-ra="ui:keys">⌨ Keys</button>`;
+      <button class="rc-mini ${ui.panel==="more"?"on":""}" data-ra="ui:more">☰ More</button>`;
   }
 
   /* ---- input ---- */
@@ -639,10 +751,16 @@ const RemoteCtl = (function(){
       const w = a.slice(3);
       if(w==="close"){ ui.panel = null; }
       else if(w==="adjust"){ ui.adjust = !ui.adjust; renderTeams(); return; }
-      else if(w==="key"){ showKey(); return; }
-      else if(w==="report"){ showReport(); return; }
+      else if(w==="key"){ ui.panel = null; renderCard(); renderBottom(); showKey(); return; }
+      else if(w==="report"){ ui.panel = null; renderCard(); renderBottom(); showReport(); return; }
+      else if(w==="random"){
+        if(!inGame() || S.phase!=="pick") return;
+        const open = S.boxes.map((b,i)=>i).filter(i=>!S.boxes[i].opened); if(!open.length) return;
+        send("pick", open[Math.floor(Math.random()*open.length)]); return;
+      }
+      else if(w==="resync"){ ui.panel = null; renderCard(); renderBottom(); resync(true); toastLocal("Refreshing from the board…", "cyan"); return; }
       else ui.panel = ui.panel===w ? null : w;
-      renderCard(); return;
+      renderCard(); renderBottom(); return;
     }
     if(a==="item"){
       const [i, k] = x;
@@ -652,10 +770,10 @@ const RemoteCtl = (function(){
       if(k==="fermata"){ ui.panel = "fermata"; renderCard(); return; }
       send("use", [i, k]); return;
     }
-    if(["final","endgame","skip","use"].includes(a)) ui.panel = null;
+    if(["final","endgame","skip","use","sound"].includes(a)) ui.panel = null;
     if(a==="sound") x = !!x;
     send(a, x);
-    if(ui.panel===null) renderCard();
+    if(ui.panel===null){ renderCard(); renderBottom(); }
   }
   function onKey(e){
     if(e.target.matches && e.target.matches("input,textarea,select")) return;
@@ -663,7 +781,7 @@ const RemoteCtl = (function(){
     const k = e.key.toLowerCase();
     if((e.ctrlKey||e.metaKey) && k==="z"){ e.preventDefault(); send("undo"); return; }
     if(e.ctrlKey || e.metaKey || e.altKey) return;
-    if(k==="escape"){ ui.panel = null; renderCard(); return; }
+    if(k==="escape"){ ui.panel = null; renderCard(); renderBottom(); return; }
     if(!inGame()){ if(k==="enter" && st && st.screen==="setup") return; return; }
     const p = S.phase, c = S.cur;
     const map = { c:"correct", w:"wrong", s:"stealgo", p:"stealpass", m:"made", x:"miss", h:"madeheal", l:"play", t:"timer", a:"peek", u:"undo" };
