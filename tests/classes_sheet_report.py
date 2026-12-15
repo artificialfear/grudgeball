@@ -1,7 +1,12 @@
+"""Class profiles, the question report, rules presets and Google Sheet sets. Run: python3 tests/classes_sheet_report.py"""
+import json, os, sys
 from playwright.sync_api import sync_playwright
-from fontroute import install
-import json
-F='file:///tmp/claude-0/-home-claude/5505701e-983b-5300-8b36-c5fc8f274c17/scratchpad/out/grudgeball.html'
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from helper import serve, no_fonts, ROOT
+install=no_fonts
+os.makedirs(ROOT/'tests'/'shots', exist_ok=True); os.chdir(ROOT/'tests'/'shots')
+web=serve(8781); F='http://127.0.0.1:8781/index.html'
+import atexit; atexit.register(web.terminate)
 ok=[];bad=[]
 def check(n,c,i=None): (ok if c else bad).append(n); print(('PASS ' if c else 'FAIL ')+n, '' if c else i)
 ID='15Mnj23kbVn5D3Eu0l1whsXvQCQAJPsekN_k_fSJdGQA'
@@ -17,12 +22,12 @@ def handle(route):
     body = TABS.get(name, FIRST)
     route.fulfill(status=200, content_type='text/csv', body=body, headers={'Access-Control-Allow-Origin':'*'})
 with sync_playwright() as pw:
-    b=pw.chromium.launch(); p=b.new_page(viewport={'width':1870,'height':841}); install(p); errs=[]; p.on('pageerror',lambda e:errs.append(str(e)))
+    b=pw.chromium.launch(channel='chromium'); p=b.new_page(viewport={'width':1870,'height':841}); install(p); errs=[]; p.on('pageerror',lambda e:errs.append(str(e)))
     p.route("https://docs.google.com/**", handle)
     # old-version game + settings, to test migration
     p.goto(F); p.evaluate("""localStorage.clear(); localStorage.setItem('gb_cfg', JSON.stringify({teams:3, names:['Lions','Tigers','Bears'], cfgVer:3, set:'Level 2 Developing'}));
       localStorage.setItem('gb_game', JSON.stringify({S:{teams:[{name:'Lions'},{name:'Tigers'}], over:false, phase:'pick', cur:{}}, UNDO:[]}))""")
-    p.reload(); p.wait_for_timeout(400); E=p.evaluate
+    p.reload(); p.wait_for_timeout(400); p.click('#splash',force=True); p.wait_for_timeout(500); E=p.evaluate
     check('old settings migrate into a class profile', E("PROFILES.active")=='My Class' and E("CFG.teams")==3 and E("CFG.names[0]")=='Lions' and E("CFG.set")=='Level 2 Developing')
     check('old in-progress game moves to that class', E("!!localStorage.getItem('gb_game::My Class') && !localStorage.getItem('gb_game')") and 'My Class has a game in progress' in E("$('#resumeBox').textContent"))
     p.screenshot(path='prof_setup.png')
@@ -91,3 +96,4 @@ with sync_playwright() as pw:
     check('no page errors', not errs, errs)
     b.close()
 print('\nPASSED',len(ok),'FAILED',len(bad),bad)
+sys.exit(1 if bad else 0)

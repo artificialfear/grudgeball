@@ -46,6 +46,9 @@ Paste this into a new chat (or point the session at this file) to pick up where 
 
 - Remote heartbeat (12/14/2026): controller pings every 4 s; no reply for 12 s = dead link -> reconnect (shows "Reconnected to the board"). Board drops remotes that pinged and then went silent 20 s, and re-checks its own PeerJS link every 5 s. Fixes the MacBook remote going dead ~30 min in while still showing "Connected". Test: tests/remote_silent_drop_e2e.py.
 
+- Connection service outage (12/15/2026): PeerJS's cloud is only needed to ADD a remote. The board used to tear down every connection 6 s after the service hiccuped, and the remote hung up at once. Now both leave a live connection alone and redial in the background. Test: tests/service_outage_e2e.py.
+- tests/monkey.py plays random legal moves (2-6 teams, Simple and Full rules, all built-in sets, with undo) and checks hearts stay 0-12, nobody eliminated gets a turn, item limits hold and the game never sticks.
+
 - Winter theme (12/14/2026): setup button toggles Classic/Winter, saved per board in gb_theme. All overrides are `body.winter …` CSS (ViewBoard-safe), art in assets/w_* made by tools/make_winter_art.py, snow is a canvas (#snowfx, z-index 46) that stops when CFG.anims=0 or reduced motion; hit animation uses ❄ and an icy flash; timer ring is ice blue.
 
 - Remote state size (12/14/2026, 2nd report): the board sent the whole game S (incl. S.log of every question) on every update. Past PeerJS's 16,300-byte JSON limit (~45-60 questions, ~30 min) every update was silently dropped and the remote froze while still 'Connected'. Now snapshot() sends slimState(): no log, and only {kind,opened,item,media.type} for boxes other than the current one; send() guards >15.5 KB and logs warnings instead of swallowing. Test: tests/remote_long_game_e2e.py (80 long questions; old code fails).
@@ -74,7 +77,7 @@ Paste this into a new chat (or point the session at this file) to pick up where 
 ## Known Issues
 - Sounds with no MP3 (always the built-in synth): timer ticks (last 5 s), time's-up buzzer, knockout, Fermata and Modulation item sounds. Add an MP3 + an entry in SOUND_FILES to replace any of them.
 - ☰ menu shows a sound check (how many MP3s loaded, which failed) — use it to diagnose a board that plays beeps.
-- classes_sheet_report.py and remote_e2e.py are stale: they need a fontroute.py helper and a peerserver/ folder that aren't in the repo, and classes_sheet_report.py times out at the #askIn step (fails on the old build too). steal_rule.py is self-contained.
+- (Fixed 12/15/2026) classes_sheet_report.py and remote_e2e.py run again from any clone; shared setup is in tests/helper.py (PEER_NODE_MODULES = a node_modules folder with peer@1 + express@4).
 - The button fix isn't confirmed on the real ViewBoard yet. Mat needs to hard-refresh there.
   - If buttons are still pale, get the browser line from the ☰ menu. That would point to the browser overriding colors itself (e.g. forced dark mode), which needs a different fix.
 - At 1024×768 the Rules section on the setup screen needs scrolling. This is minor and works as is.

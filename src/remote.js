@@ -229,6 +229,9 @@ const RemoteHost = (function(){
     p.on("disconnected", ()=>{ if(p!==peer) return; status = "wait"; update(); setTimeout(()=>{ try{ if(p===peer && !p.destroyed && p.disconnected) p.reconnect(); }catch(e){} }, 2000); });
     p.on("error", e=>{
       if(p!==peer) return;
+      // The connection service is only needed to ADD a remote. If it drops while a remote is connected, leave that
+      // connection alone (it talks straight to the board); watch() keeps redialing the service every 5 s.
+      if(conns.some(c=>c.open) && ["unavailable-id","network","server-error","socket-error","socket-closed"].includes(e.type)){ status = "wait"; update(); return; }
       if(e.type==="unavailable-id"){
         // usually our own previous session still registered for a few seconds after a reload: retry, then pick a new code
         idRetries++;
@@ -363,7 +366,7 @@ const RemoteHost = (function(){
   function statusText(){
     if(status==="off") return ["", "Remote is off."];
     if(status==="err") return ["err", "⚠ " + errMsg];
-    if(status==="wait") return ["wait", "Connecting to the connection service…"];
+    if(status==="wait" && !conns.length) return ["wait", "Connecting to the connection service…"];
     return conns.length ? ["ok", `✅ ${conns.length} device${conns.length>1?"s":""} connected — you can close this.`] : ["wait", "Ready — waiting for your iPad or computer…"];
   }
   function qrSVG(text){
@@ -492,6 +495,7 @@ const RemoteCtl = (function(){
     });
     p.on("error", e=>{
       if(p!==peer || denied) return;
+      if(connected && conn && conn.open) return;   // still talking to the board: the service isn't needed
       connected = false;
       lastErr = e.type==="peer-unavailable" ? `Board ${code} not found. On the board, tap 📱 and check the code. Retrying…`
         : ["network","server-error","socket-error","socket-closed"].includes(e.type) ? "Can't reach the connection service — the network may be blocking it. Retrying…"

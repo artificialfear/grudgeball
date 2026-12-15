@@ -1,18 +1,20 @@
-import subprocess, time, json, os
+"""The remote control, end to end: an iPad and a laptop run a whole game on the board. Run: python3 tests/remote_e2e.py"""
+import json, os, sys
 from playwright.sync_api import sync_playwright
-from fontroute import install_base
-D='/tmp/claude-0/-home-claude/5505701e-983b-5300-8b36-c5fc8f274c17/scratchpad/'
-ps=subprocess.Popen(['node','server.js'],cwd=D+'peerserver',stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-web=subprocess.Popen(['python3','-m','http.server','8780','--directory',D+'out'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(2)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from helper import serve, peer_server, no_fonts, no_sheet, ROOT
+os.makedirs(ROOT/'tests'/'shots', exist_ok=True); os.chdir(ROOT/'tests'/'shots')
+def install_base(p): no_fonts(p); no_sheet(p)
+ps=peer_server(); web=serve(8780)
 ok=[];bad=[]
 def check(n,c,i=None): (ok if c else bad).append(n); print(('PASS ' if c else 'FAIL ')+n, '' if c else i)
 Q='peerhost=127.0.0.1&peerport=9000'
 try:
   with sync_playwright() as pw:
-    br=pw.chromium.launch(args=['--autoplay-policy=no-user-gesture-required','--disable-features=WebRtcHideLocalIpsWithMdns'])
+    br=pw.chromium.launch(channel='chromium',args=['--autoplay-policy=no-user-gesture-required','--disable-features=WebRtcHideLocalIpsWithMdns'])
     board=br.new_page(viewport={'width':1870,'height':841}); install_base(board)
     berr=[]; board.on('pageerror',lambda e:berr.append(str(e)))
-    board.goto(f'http://localhost:8780/grudgeball.html?{Q}'); board.evaluate("localStorage.clear()"); board.reload(); board.wait_for_timeout(400)
+    board.goto(f'http://localhost:8780/index.html?{Q}'); board.evaluate("localStorage.clear()"); board.reload(); board.wait_for_timeout(400)
     B=board.evaluate
     board.click('#splash',force=True); board.wait_for_timeout(500)
     board.click('#setupRemoteBtn',force=True)
@@ -122,3 +124,4 @@ try:
 finally:
   ps.terminate(); web.terminate()
 print('\nPASSED',len(ok),'FAILED',len(bad),bad)
+sys.exit(1 if bad else 0)
