@@ -63,7 +63,7 @@ try:
     # attack from the remote (normal correct answer)
     i=B("S.boxes.findIndex(b=>b.kind==='q'&&!b.opened&&!b.media)"); B(f"pickBox({i})"); pad.wait_for_timeout(300)
     tap('[data-ra="correct"]'); check('correct -> attack', B("S.phase")=='attack')
-    t=B("validTargets(S.cur.attacker)[0]"); tap(f'.rc-team[data-rx="{t}"]'); check('attack by tapping team row', B("S.phase")=='shoot')
+    t=B("validTargets(S.cur.attacker)[0]"); tap(f'.rc-target[data-rx="{t}"]'); check('attack from the remote again', B("S.phase")=='shoot')
     # undo
     tap('[data-ra="undo"]'); check('undo from remote', B("S.phase")=='attack')
     t=B("validTargets(S.cur.attacker)[0]"); tap(f'.rc-target[data-rx="{t}"]')
